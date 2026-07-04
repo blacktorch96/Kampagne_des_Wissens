@@ -29,8 +29,10 @@ Beschlussfassung 2.0 bzw. der Umsetzungsplan.
   in lessons.md
 
 ## Aktueller Stand
-P0 abgeschlossen: Ordnerstruktur, config.py, clock.py, db/connection.py,
-db/schema.py und scripts/init_db.py stehen. `uv run scripts/init_db.py`
-erzeugt die DB (Schemaversion 1), `uv run pytest` läuft grün (4 Smoke-Tests).
-Nächster Schritt: P1 – Markdown-Parser (importer/md_parser.py,
-importer/block_parser.py).
+P0 und P1 abgeschlossen. P1: Markdown-Struktur- und Blockparsing steht
+(importer/md_parser.py, frontmatter.py, block_parser.py, blocks.py,
+block_builders.py, kv_block.py — bewusst kein YAML-Parser für Blockinhalte,
+siehe lessons.md). `uv run pytest` läuft grün (32 Tests, davon 28 im
+Importer, gegen docs/konzept/05_beispiel_markdown_import.md verifiziert).
+Nächster Schritt: P2 – Import-Pipeline mit Matching (importer/matcher.py,
+validator.py, pipeline.py, report.py, scripts/import_markdown.py).

@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 abgeschlossen.** P1 (Markdown-Parser) ist der nächste Schritt.
+Stand: **P0 und P1 abgeschlossen.** P2 (Import-Pipeline mit Matching) ist der nächste Schritt.
 
 ---
 
@@ -21,19 +21,19 @@ Stand: **P0 abgeschlossen.** P1 (Markdown-Parser) ist der nächste Schritt.
 - [x] **DoD:** `uv run scripts/init_db.py` erzeugt DB mit allen Tabellen, Schemaversion 1
 - [x] **DoD:** `uv run pytest` grün mit Smoke-Test (Schema + FixedClock)
 
-## P1 – Markdown-Parser
+## P1 – Markdown-Parser ✅
 
-- [ ] `importer/md_parser.py` (Frontmatter, H1/H2/H3-Struktur)
-- [ ] `importer/block_parser.py` (`game`-, `question`-, `card`-Blöcke als dataclasses)
-- [ ] Randfall-Tests: CRLF-Dateien
-- [ ] Randfall-Tests: fehlende Frontmatter
-- [ ] Randfall-Tests: fehlender `game`-Block (Fallback-Namen)
-- [ ] Randfall-Tests: verschachtelte Codeblöcke im Lerntext
-- [ ] Randfall-Tests: fehlende Pflichtfelder
-- [ ] Randfall-Tests: deutsche Umlaute
-- [ ] Randfall-Tests: YAML-Optionswerte mit Doppelpunkt im Text
-- [ ] **DoD:** `05_beispiel_markdown_import.md` wird vollständig und korrekt geparst
-- [ ] **DoD:** mindestens 15 Parser-Tests grün
+- [x] `importer/md_parser.py` (H1/H2/H3-Struktur) + `importer/frontmatter.py` (Frontmatter, ausgelagert wegen 150-Zeilen-Grenze)
+- [x] `importer/block_parser.py` (`game`-, `question`-, `card`-Blöcke) + `importer/blocks.py` (dataclasses) + `importer/block_builders.py` + `importer/kv_block.py` (lenienter key:value-Parser statt YAML)
+- [x] Randfall-Tests: CRLF-Dateien
+- [x] Randfall-Tests: fehlende Frontmatter
+- [x] Randfall-Tests: fehlender `game`-Block (Fallback-Namen — Parsing bleibt robust, Fallback-Namensgenerierung selbst ist P2/Pipeline-Aufgabe, siehe lessons.md)
+- [x] Randfall-Tests: verschachtelte/opake Codeblöcke im Lerntext
+- [x] Randfall-Tests: fehlende Pflichtfelder
+- [x] Randfall-Tests: deutsche Umlaute
+- [x] Randfall-Tests: YAML-Optionswerte mit Doppelpunkt im Text
+- [x] **DoD:** `05_beispiel_markdown_import.md` wird vollständig und korrekt geparst
+- [x] **DoD:** mindestens 15 Parser-Tests grün (28 Importer-Tests, 32 gesamt)
 
 ## P2 – Import-Pipeline mit Matching
 
