@@ -1,0 +1,137 @@
+# Wissensmark – todo.md
+
+Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
+
+Stand: **P0 abgeschlossen.** P1 (Markdown-Parser) ist der nächste Schritt.
+
+---
+
+## P0 – Projektgerüst ✅
+
+- [x] `pyproject.toml`: Abhängigkeiten ergänzen (`flask`, `rich`, `pyyaml`; `pytest` als dev-Dependency)
+- [x] Ordnerstruktur gemäß Abschnitt 3 anlegen (`src/wissensmark/...`, `docs/`, `data/`, `scripts/`, `tests/`)
+- [x] `config.py` (Pfade über `pathlib.Path`, keine Hardcodes)
+- [x] `clock.py` (Clock-Protokoll, `SystemClock`, `FixedClock`)
+- [x] `db/connection.py`
+- [x] `db/schema.py` (CREATE-Statements aus Abschnitt 4, Schemaversion in `meta`-Tabelle)
+- [x] `scripts/init_db.py`
+- [x] `CLAUDE.md` nach Vorlage aus Abschnitt 8 anlegen
+- [x] `lessons.md` anlegen (leer, wird laufend gepflegt)
+- [x] `.gitignore` (sqlite, venv, optional `data/markdown/`)
+- [x] **DoD:** `uv run scripts/init_db.py` erzeugt DB mit allen Tabellen, Schemaversion 1
+- [x] **DoD:** `uv run pytest` grün mit Smoke-Test (Schema + FixedClock)
+
+## P1 – Markdown-Parser
+
+- [ ] `importer/md_parser.py` (Frontmatter, H1/H2/H3-Struktur)
+- [ ] `importer/block_parser.py` (`game`-, `question`-, `card`-Blöcke als dataclasses)
+- [ ] Randfall-Tests: CRLF-Dateien
+- [ ] Randfall-Tests: fehlende Frontmatter
+- [ ] Randfall-Tests: fehlender `game`-Block (Fallback-Namen)
+- [ ] Randfall-Tests: verschachtelte Codeblöcke im Lerntext
+- [ ] Randfall-Tests: fehlende Pflichtfelder
+- [ ] Randfall-Tests: deutsche Umlaute
+- [ ] Randfall-Tests: YAML-Optionswerte mit Doppelpunkt im Text
+- [ ] **DoD:** `05_beispiel_markdown_import.md` wird vollständig und korrekt geparst
+- [ ] **DoD:** mindestens 15 Parser-Tests grün
+
+## P2 – Import-Pipeline mit Matching
+
+- [ ] `importer/matcher.py` (Match-Reihenfolge: ID → Hash+Position → neu)
+- [ ] `importer/validator.py` (Pflichtfelder, Poolgrößen-Warnungen nach Abschnitt 5)
+- [ ] `importer/pipeline.py` (Vorschau bauen, nach Bestätigung übernehmen, verschwundene Objekte auf `archived`)
+- [ ] `importer/report.py` (rich-Ausgabe der Vorschau)
+- [ ] `scripts/import_markdown.py` (rich-Tabellen: neu/geändert/archiviert/Warnungen)
+- [ ] Kein automatisches Rückschreiben ins Markdown
+- [ ] Archivieren statt Löschen
+- [ ] Idempotenz-Test: Reimport ohne Änderung erzeugt null Änderungen
+- [ ] **DoD:** Frage im Markdown ändern, reimportieren → Update über ID, Verlauf bleibt erhalten
+- [ ] **DoD:** Frage entfernen, reimportieren → Status `archived`
+- [ ] **DoD:** Idempotenz-Test grün
+
+## P3 – Engine-Kern: Stabilität, Druck, Freischaltung
+
+- [ ] `game/rules_config.py` (alle Konstanten aus Abschnitt 5)
+- [ ] `game/stability.py` (base/effective stability, decay)
+- [ ] `game/pressure.py` (active/decay/display pressure)
+- [ ] `game/unlocking.py` (Gebiets- und Boss-Freischaltung)
+- [ ] `game/area_status.py` (Statusübergänge: sichern → befestigen → meistern)
+- [ ] Reine Funktionen über dataclass-Zustände, Clock injiziert, keine DB-Zugriffe
+- [ ] Szenariotabelle aus Beschlussfassung 2.0 Abschnitt 1 als parametrisierter Test (7 Zeilen, erwartetes `boss_unlocked`)
+- [ ] Zeitverfall-Grenzwerte testen: Tag 6/7/13/14/20/21
+- [ ] Gebietsfreischaltung „2 der vorherigen 3“ testen
+- [ ] Statusübergänge sichern → befestigen → meistern testen
+- [ ] **DoD:** alle Szenarien grün
+- [ ] **DoD:** kein Engine-Modul importiert Flask oder sqlite3
+
+## P4 – Lerneinheiten-Engine
+
+- [ ] `game/grading.py` (MC-Prüfung; Zahlenparser mit dt./engl. Dezimaltrennzeichen, optionaler Einheit, Toleranz)
+- [ ] `game/selection.py` (Fragenrotation, Fehlerhistorie, Kartenauswahl mit Gebiets-Fallback bei < 5 Karten)
+- [ ] `game/units/base.py` (Ergebniskategorien, gemeinsamer Ablauf)
+- [ ] `game/units/encounter.py`
+- [ ] `game/units/kartenrast.py`
+- [ ] `game/units/rechenraetsel.py`
+- [ ] `game/units/fehlerpfad.py`
+- [ ] `game/units/bosskampf.py` (Mix-Logik, Fallbacks, 8/10-Regel)
+- [ ] `game/recommender.py` (nächste Aktion, Rückkehrer-Quest-Erkennung)
+- [ ] Zahlenparser-Tests: `25`, `25 %`, `25,0`, `24,5`, `25.5`
+- [ ] Boss-Mix-Tests: keine Fehler / 1 Fehler / keine Rechenaufgaben
+- [ ] **DoD:** Ergebniskategorien aller fünf Einheiten entsprechen exakt `07_lerneinheiten.md`
+- [ ] **DoD:** Boss-Mix-Tests grün
+- [ ] **DoD:** Zahlenparser-Tests grün
+
+## P5 – Flask-Grundgerüst, Weltkarte, Gebietsansicht
+
+- [ ] App-Factory (`web/__init__.py`)
+- [ ] `web/views_map.py` (Weltkarte als stilisierte Liste/Grid, Statusdarstellung: Nebel/Banner/Risse)
+- [ ] `web/views_area.py` (Gebietsansicht, Räume, Stabilitätsanzeige inkl. Verfall, Aktionen je Raum-Fallback)
+- [ ] Basistemplates, Dark-Academy-Grundstil (schlicht)
+- [ ] **DoD:** nach Import der Beispieldatei sind Weltkarte und beide Gebiete korrekt dargestellt
+- [ ] **DoD:** gesperrte Gebiete als verschlossen erkennbar
+
+## P6 – Einheiten-UI
+
+- [ ] `web/views_unit.py`
+- [ ] Templates: Encounter, Kartenrast, Rechenrätsel, Fehlerpfad
+- [ ] Ablauf: Einstiegstext → Aufgaben → direktes Feedback → Ergebnisseite (Kategorie, Wirkung, Folgeempfehlung)
+- [ ] Session-Zustand serverseitig in `unit_sessions`
+- [ ] **DoD:** kompletter Durchstich – Encounter spielen, Stabilität/Druck ändern sich sichtbar, Raum abgeschlossen, Empfehlung erscheint
+
+## P7 – Bosskampf und Gebietsabschluss
+
+- [ ] Boss-UI
+- [ ] Freischaltprüfung in der Gebietsansicht (mit Begründung bei Sperre)
+- [ ] Sichern bei 8/10
+- [ ] Boss-verwundet- und Zurückgedrängt-Pfade
+- [ ] Befestigen und Meistern über spätere Wiederholungen
+- [ ] **DoD:** Gebiet vollständig von „entdeckt“ bis „gesichert“ spielbar
+- [ ] **DoD:** Scheitern mit 6/10 setzt `active_pressure` auf 3, Boss nachvollziehbar gesperrt
+
+## P8 – Startseite, Empfehlung, Rückkehrer-Quest
+
+- [ ] Startseite nach `04_ui_und_optik.md` (Begrüßung, aktuelles Ziel, empfohlene Aktion mit Grund, Weltstatus)
+- [ ] Rückkehrer-Quest-Banner und -Ablauf (Kartenrast/Encounter setzt Zeitdruck des gewählten Gebiets zurück)
+- [ ] **DoD:** mit `FixedClock` 25 Tage vorspulen → Rückkehrer-Quest erscheint
+- [ ] **DoD:** erfolgreiche Kartenrast setzt `last_success_at`, Archivschatten verschwindet
+
+**→ Ende des MVP nach P8.**
+
+## P9 – Fragengenerierung per Claude (Post-MVP)
+
+- [ ] `docs/prompts/fragengenerierung.md` ins Repo übernehmen
+- [ ] Review-Ansicht im Web-UI: Liste aller `draft`-Fragen, Aktionen `active`/`needs_review`/`disabled`
+- [ ] Importwarnung aus P2 verlinkt die Prompt-Vorlage als nächsten Schritt
+- [ ] **DoD:** aus Beispielabschnitt 5 Draft-MC-Fragen erzeugen, importieren, in Review-Ansicht auf `active` setzen, erscheinen im Encounter-Pool
+- [ ] **DoD:** vor Freigabe erscheinen sie in keiner Lerneinheit
+
+---
+
+## Laufende Hinweise (nicht paketgebunden)
+
+- [ ] Vor jeder Änderung: betroffene Tests identifizieren
+- [ ] Nach jeder Änderung: `uv run pytest`
+- [ ] Neue Spielregeln immer zuerst als Test aus der Konzepttabelle, dann Implementierung
+- [ ] Erkenntnisse laufend in `lessons.md` festhalten
+- [ ] `CLAUDE.md`-Abschnitt „Aktueller Stand“ nach jedem Paket aktualisieren
+- [ ] 150-Zeilen-Grenze im Blick behalten, v. a. bei `pipeline.py` und `bosskampf.py` (ggf. splitten)
