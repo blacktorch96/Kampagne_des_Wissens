@@ -4,7 +4,10 @@
 <p class="step-progress">Frage {{ index }} von {{ total }}</p>
 
 {% if feedback %}
-<p class="feedback feedback-{{ feedback }}">{{ "Richtig." if feedback == "richtig" else "Falsch." }}</p>
+<p class="feedback feedback-{{ feedback }}">
+  {{ "Richtig." if feedback == "richtig" else "Falsch." }}
+  {% if feedback == "falsch" and correct_answer %}Richtige Antwort: {{ correct_answer }}{% endif %}
+</p>
 {% endif %}
 
 <h1>{{ question.question }}</h1>

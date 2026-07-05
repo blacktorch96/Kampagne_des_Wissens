@@ -53,6 +53,39 @@ def test_encounter_wrong_answers_increase_pressure_not_stability(play_client):
     assert "Gegnerdruck: 0/3" in body and "&rarr; 2/3" in body
 
 
+def test_wrong_multiple_choice_answer_shows_correct_option(play_client):
+    """Nach einer falschen MC-Antwort wird der Buchstabe und Text der richtigen Option angezeigt."""
+    play_client.get("/raum/1/encounter/start")
+    play_client.get("/einheit/schritt")
+    response = play_client.post("/einheit/antwort", data={"antwort": "X"}, follow_redirects=True)
+    body = response.get_data(as_text=True)
+
+    assert "Falsch." in body
+    assert "Richtige Antwort: B – Richtig1" in body
+
+
+def test_wrong_calculation_answer_shows_expected_value_with_unit(play_client):
+    """Nach einer falschen Rechenantwort wird der erwartete Wert samt Einheit angezeigt."""
+    play_client.get("/raum/1/rechenraetsel/start")
+    play_client.get("/einheit/schritt")
+    response = play_client.post("/einheit/antwort", data={"antwort": "0"}, follow_redirects=True)
+    body = response.get_data(as_text=True)
+
+    assert "Falsch." in body
+    assert "Richtige Antwort: 25 %" in body
+
+
+def test_correct_answer_shows_no_hint(play_client):
+    """Bei einer richtigen Antwort erscheint keine 'Richtige Antwort'-Zeile."""
+    play_client.get("/raum/1/encounter/start")
+    play_client.get("/einheit/schritt")
+    response = play_client.post("/einheit/antwort", data={"antwort": "B"}, follow_redirects=True)
+    body = response.get_data(as_text=True)
+
+    assert "Richtig." in body
+    assert "Richtige Antwort" not in body
+
+
 def test_kartenrast_full_playthrough(play_client):
     """Kartenrast: 5 Karten mit 'gewusst' bewerten ergibt Triumph."""
     play_client.get("/raum/1/kartenrast/start")

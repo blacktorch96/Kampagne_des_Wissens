@@ -24,13 +24,20 @@ def step():
     run = get_active_run()
     if run is None:
         return redirect(url_for("map.world_map"))
+
+    feedback = request.args.get("feedback")
+    correct_answer = request.args.get("correct_answer")
+
     if run["current_index"] >= len(run["item_ids"]):
-        return redirect(url_for("unit.finish"))
+        if feedback is None:
+            return redirect(url_for("unit.finish"))
+        # Feedback zur letzten Frage/Karte erst zeigen, bevor es zum Ergebnis geht -
+        # sonst ginge gerade die Rückmeldung zur letzten (oft entscheidenden) Antwort verloren.
+        return render_template("unit_step_done.html", feedback=feedback, correct_answer=correct_answer)
 
     connection = get_connection(current_app.config["DB_PATH"])
     item_id = run["item_ids"][run["current_index"]]
     index, total = run["current_index"] + 1, len(run["item_ids"])
-    feedback = request.args.get("feedback")
 
     if run["unit_type"] in _CARD_UNIT_TYPES:
         card = get_card_by_id(connection, item_id)
@@ -41,7 +48,13 @@ def step():
     connection.close()
     options = json.loads(question["options_json"]) if question["options_json"] else None
     return render_template(
-        "unit_question.html", question=question, options=options, index=index, total=total, feedback=feedback
+        "unit_question.html",
+        question=question,
+        options=options,
+        index=index,
+        total=total,
+        feedback=feedback,
+        correct_answer=correct_answer,
     )
 
 
@@ -81,6 +94,8 @@ def answer():
     else:
         correct = grade_calculation_answer(given, question["answer"], question["unit"], question["tolerance"])
 
+    correct_answer = None if correct else _format_correct_answer(question)
+
     record_answer(
         connection, session_id=run["session_id"], question_id=item_id, card_id=None,
         given_answer=given, is_correct=correct, self_rating=None, now=now,
@@ -88,4 +103,17 @@ def answer():
     connection.commit()
     connection.close()
     advance(correct=correct)
-    return redirect(url_for("unit.step", feedback="richtig" if correct else "falsch"))
+    return redirect(
+        url_for("unit.step", feedback="richtig" if correct else "falsch", correct_answer=correct_answer)
+    )
+
+
+def _format_correct_answer(question) -> str:
+    """Formatiert die korrekte Antwort für die Feedback-Anzeige nach falscher Antwort."""
+    if question["qtype"] == "multiple_choice":
+        options = json.loads(question["options_json"]) if question["options_json"] else {}
+        letter = question["answer"]
+        text = options.get(letter)
+        return f"{letter} – {text}" if text else letter
+    unit = f" {question['unit']}" if question["unit"] else ""
+    return f"{question['answer']}{unit}"
