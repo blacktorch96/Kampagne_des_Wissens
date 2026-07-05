@@ -161,3 +161,107 @@ def app_with_playable_content(tmp_path):
 def play_client(app_with_playable_content):
     """Liefert einen Flask-Test-Client für die App mit spielbarem Inhalt."""
     return app_with_playable_content.test_client()
+
+
+def _boss_room_markdown(name: str) -> str:
+    """Baut einen Raum mit 4 aktiven MC-Fragen (immer Antwort B), für den Boss-Fragenpool."""
+    return f"""### {name}
+
+```game
+type: room
+name: {name}
+preferred_unit: encounter
+```
+
+```question
+type: multiple_choice
+id: {name}-q1
+status: active
+question: Frage 1?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+
+```question
+type: multiple_choice
+id: {name}-q2
+status: active
+question: Frage 2?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+
+```question
+type: multiple_choice
+id: {name}-q3
+status: active
+question: Frage 3?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+
+```question
+type: multiple_choice
+id: {name}-q4
+status: active
+question: Frage 4?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+"""
+
+
+BOSS_READY_MARKDOWN = (
+    "# Testmodul\n\n## Bossgebiet\n\n```game\ntype: area\nname: Bossgebiet\nboss: Testboss\n```\n\n"
+    + _boss_room_markdown("Raum1")
+    + _boss_room_markdown("Raum2")
+    + _boss_room_markdown("Raum3")
+)
+
+
+@pytest.fixture
+def app_with_boss_ready_content(tmp_path):
+    """Flask-App mit einem Gebiet mit 3 Räumen à 4 MC-Fragen (12 aktive Fragen) - genug, um den Boss freizuschalten."""
+    db_path = tmp_path / "boss.sqlite"
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    create_schema(connection)
+
+    clock = FixedClock(datetime(2026, 1, 1))
+    plan = build_plan(connection, BOSS_READY_MARKDOWN, source_file="boss.md")
+    apply_plan(connection, plan, clock)
+    connection.close()
+
+    app = create_app(clock=clock, db_path=db_path)
+    app.config["TESTING"] = True
+    return app
+
+
+@pytest.fixture
+def boss_client(app_with_boss_ready_content):
+    """Liefert einen Flask-Test-Client für die App mit boss-bereitem Gebiet."""
+    return app_with_boss_ready_content.test_client()
+
+
+@pytest.fixture
+def unlock_boss():
+    """Liefert eine Funktion, die alle drei Räume perfekt durchspielt (Boss-Freischaltung, Stabilität 3/5)."""
+
+    def _unlock(client) -> None:
+        for room_id in (1, 2, 3):
+            client.get(f"/raum/{room_id}/encounter/start")
+            for _ in range(3):
+                client.get("/einheit/schritt")
+                client.post("/einheit/antwort", data={"antwort": "B"})
+            client.get("/einheit/schritt", follow_redirects=True)
+
+    return _unlock

@@ -44,9 +44,33 @@ Session-Cookie; Historie und Endergebnis landen in unit_sessions/answers.
 Alle vier Einheitentypen sind per curl UND pytest end-to-end gegen eine
 spielbare Test-Fixture verifiziert (docs/konzept-Beispieldatei hat zu
 wenige Fragen pro Raum, um Encounter real zu spielen - ROOM_MC_MIN=3).
-`uv run pytest` läuft grün (181 Tests).
-Nächster Schritt: P7 – Bosskampf und Gebietsabschluss (Boss-UI,
-Freischaltprüfung mit Begründung, Sichern bei 8/10, Befestigen/Meistern).
+`uv run pytest` läuft grün (181 Tests). Nachträglich (auf Nutzerwunsch):
+bei falscher Antwort wird die richtige/erwartete Antwort mit angezeigt;
+dabei einen echten Bug gefunden und behoben, bei dem das Feedback zur
+allerletzten Frage/Karte eines Durchlaufs verschluckt wurde (siehe
+lessons.md). `uv run pytest` läuft grün (184 Tests).
+
+P7 abgeschlossen: Bosskampf und Gebietsabschluss. Boss-Fragenmix ist
+gebietsweit (web/unit_selection.py::select_for_bosskampf,
+game/units/bosskampf.py::build_boss_mix), Freischaltprüfung erscheint in
+der Gebietsansicht mit Klartext-Begründung bei Sperre
+(web/area_state.py::boss_lock_reasons). Statusübergänge sichern/befestigen/
+meistern laufen über einen neuen Orchestrierungs-Layer
+(web/unit_status_progress.py::next_main_status, ruft die reinen
+P3-Funktionen aus game/area_status.py mit echten DB-Zuständen auf).
+Bosskampf-Ergebnis (Triumph/Rückschlag/Zurückgedrängt) zeigt
+kategorienspezifischen Fließtext auf der Ergebnisseite. Dabei einen
+Widerspruch im Umsetzungsplan selbst gefunden: die P7-DoD nennt "Scheitern
+mit 6/10 setzt active_pressure auf 3", was der eigenen, in P4 bereits
+getesteten Boss-Ergebnistabelle widerspricht (6/10=60% ist "Rückschlag"
+mit +1, nicht "Zurückgedrängt" mit =3; siehe lessons.md). Neue
+Test-Fixture tests/web/conftest.py::BOSS_READY_MARKDOWN/boss_client
+(3 Räume à 4 MC-Fragen) für einen echten Bosskampf-Durchstich nötig, da
+die P6-Fixture zu klein für AREA_BOSS_POOL_MIN=10 war. Zusätzlich mit
+echtem Flask-Dev-Server + curl gegen die Konzept-Beispieldatei verifiziert
+(Boss dort korrekt gesperrt mit allen drei zutreffenden Gründen angezeigt).
+`uv run pytest` läuft grün (190 Tests).
+Nächster Schritt: P8 – Startseite, Empfehlung, Rückkehrer-Quest.
 
 Zusätzlich (außerhalb der P-Reihenfolge, auf Nutzerwunsch): Root-Entry-Points
 `wissensmark.py` (uv run wissensmark.py [import DATEI.md]) und `wsgi.py`

@@ -79,3 +79,13 @@ def get_recently_answered_card_ids(connection: sqlite3.Connection, room_id: int,
         (room_id, limit),
     )
     return {row["card_id"] for row in cursor.fetchall()}
+
+
+def count_successful_sessions_since(connection: sqlite3.Connection, area_id: int, since_iso: str) -> int:
+    """Zählt abgeschlossene erfolgreiche Sessions eines Gebiets nach einem Zeitpunkt (für Befestigen/Meistern)."""
+    cursor = connection.execute(
+        """SELECT COUNT(*) FROM unit_sessions
+           WHERE area_id = ? AND finished_at > ? AND result_category IN ('triumph', 'erfolg')""",
+        (area_id, since_iso),
+    )
+    return cursor.fetchone()[0]

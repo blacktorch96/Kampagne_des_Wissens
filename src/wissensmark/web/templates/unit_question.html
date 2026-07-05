@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Frage {{ index }} von {{ total }} – Wissensmark{% endblock %}
 {% block content %}
+{% if boss_name %}<p class="boss-banner">Bosskampf: {{ boss_name }}</p>{% endif %}
 <p class="step-progress">Frage {{ index }} von {{ total }}</p>
 
 {% if feedback %}

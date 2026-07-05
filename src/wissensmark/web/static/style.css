@@ -201,3 +201,32 @@ h1, h2, h3 {
 .value-list-plain {
   padding-left: 1.2rem;
 }
+
+.boss-banner {
+  color: var(--unstable);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.85rem;
+}
+
+.lock-reasons {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.boss-outcome {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.boss-triumph {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.boss-rueckschlag,
+.boss-zurueckgedraengt {
+  border: 1px solid var(--unstable);
+  color: var(--unstable);
+}

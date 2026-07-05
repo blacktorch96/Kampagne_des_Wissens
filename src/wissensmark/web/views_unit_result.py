@@ -34,6 +34,7 @@ def finish():
         session_id=run["session_id"],
         area_id=run["area_id"],
         room_id=run["room_id"],
+        unit_type=run["unit_type"],
         outcome=outcome,
         score_correct=score_correct,
         score_total=score_total,

@@ -111,6 +111,17 @@ def get_active_questions_by_type(connection: sqlite3.Connection, room_id: int, q
     return cursor.fetchall()
 
 
+def get_active_questions_for_area_by_type(connection: sqlite3.Connection, area_id: int, qtype: str) -> list[sqlite3.Row]:
+    """Liefert aktive Fragen eines gesamten Gebiets (über alle Räume), gefiltert nach Typ (Bosskampf-Pool)."""
+    cursor = connection.execute(
+        """SELECT questions.* FROM questions
+           JOIN rooms ON rooms.id = questions.room_id
+           WHERE rooms.area_id = ? AND questions.status = 'active' AND questions.qtype = ?""",
+        (area_id, qtype),
+    )
+    return cursor.fetchall()
+
+
 def get_question_by_id(connection: sqlite3.Connection, question_id: int) -> sqlite3.Row | None:
     """Liefert eine einzelne Frage über ihre ID."""
     cursor = connection.execute("SELECT * FROM questions WHERE id = ?", (question_id,))

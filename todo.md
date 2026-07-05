@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 bis P6 abgeschlossen.** P7 (Bosskampf und Gebietsabschluss) ist der nächste Schritt.
+Stand: **P0 bis P7 abgeschlossen.** P8 (Startseite, Empfehlung, Rückkehrer-Quest) ist der nächste Schritt.
 
 ---
 
@@ -106,15 +106,18 @@ Stand: **P0 bis P6 abgeschlossen.** P7 (Bosskampf und Gebietsabschluss) ist der 
 - [x] `game/units/base.py` um `SUCCESS_CATEGORIES = {"triumph", "erfolg"}` ergänzt (bestimmt Raumabschluss und `last_success_at`-Update)
 - [x] **DoD:** kompletter Durchstich – Encounter spielen, Stabilität/Druck ändern sich sichtbar, Raum abgeschlossen, Empfehlung erscheint (manuell per curl UND als pytest verifiziert; zusätzlich Kartenrast/Rechenrätsel/Fehlerpfad End-to-End getestet, auch wenn nur Encounter explizit gefordert war)
 
-## P7 – Bosskampf und Gebietsabschluss
+## P7 – Bosskampf und Gebietsabschluss ✅
 
-- [ ] Boss-UI
-- [ ] Freischaltprüfung in der Gebietsansicht (mit Begründung bei Sperre)
-- [ ] Sichern bei 8/10
-- [ ] Boss-verwundet- und Zurückgedrängt-Pfade
-- [ ] Befestigen und Meistern über spätere Wiederholungen
-- [ ] **DoD:** Gebiet vollständig von „entdeckt“ bis „gesichert“ spielbar
-- [ ] **DoD:** Scheitern mit 6/10 setzt `active_pressure` auf 3, Boss nachvollziehbar gesperrt
+- [x] Boss-UI (`unit_question.html` zeigt bei Bosskampf ein Bosskampf-Banner mit Bossname; `unit_result.html` zeigt kategorienspezifischen Fließtext für Triumph/Rückschlag/Zurückgedrängt)
+- [x] Freischaltprüfung in der Gebietsansicht mit Begründung bei Sperre (`area_state.py::boss_lock_reasons`, listet alle vier Bedingungen aus `unlocking.py::boss_unlocked` einzeln als Klartext auf)
+- [x] `web/unit_selection.py::select_for_bosskampf` (Fehlerfragen/Rechenaufgaben/MC gebietsweit über `repo_questions.py::get_active_questions_for_area_by_type`, Mix über `game/units/bosskampf.py::build_boss_mix`)
+- [x] `web/views_unit_start.py::start_boss` (Freischaltprüfung vor Start, sonst stiller Redirect wie beim Fehlerpfad)
+- [x] `web/unit_status_progress.py` (neu, hält `unit_apply.py` unter der 150-Zeilen-Grenze): orchestriert sichern/befestigen/meistern über die bereits vorhandenen reinen Funktionen aus `game/area_status.py`
+- [x] Sichern bei Bosskampf-Triumph (≥ 80 %), `secured_at` wird gesetzt
+- [x] Boss-verwundet- (60–79 %, Gegnerdruck +1) und Zurückgedrängt-Pfad (< 60 %, Gegnerdruck absolut auf 3/3) - Ergebnisregel bereits in P4 implementiert und getestet, hier erstmals über echte Runden erreichbar
+- [x] Befestigen (spätere erfolgreiche Wiederholung ≥ 1 Tag nach Sichern) und Meistern (2. spätere erfolgreiche Wiederholung bei Gegnerdruck 0) über `repo_progress.py::count_successful_sessions_since`
+- [x] **DoD:** Gebiet vollständig von „entdeckt” bis „gesichert” spielbar (`tests/web/test_views_boss.py`, per pytest UND curl gegen echten Dev-Server mit der Konzept-Beispieldatei verifiziert)
+- [x] **DoD-Abweichung dokumentiert:** Die im Umsetzungsplan als P7-DoD-Beispiel genannte Zahl „Scheitern mit 6/10” widerspricht der eigenen, bereits in P4 getesteten Boss-Ergebnistabelle (6/10 = 60 % fällt in die 60–79-%-Stufe „Rückschlag”, nicht „Zurückgedrängt”); getestet wurde stattdessen die tatsächlich korrekte Schwelle < 60 % (siehe lessons.md)
 
 ## P8 – Startseite, Empfehlung, Rückkehrer-Quest
 

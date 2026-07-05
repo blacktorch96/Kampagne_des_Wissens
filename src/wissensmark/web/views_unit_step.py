@@ -7,6 +7,7 @@ import json
 from flask import current_app, redirect, render_template, request, url_for
 
 from wissensmark.db.connection import get_connection
+from wissensmark.db.repo_areas import get_area_by_id
 from wissensmark.db.repo_cards import get_card_by_id
 from wissensmark.db.repo_progress import record_answer
 from wissensmark.db.repo_questions import get_question_by_id
@@ -45,6 +46,10 @@ def step():
         return render_template("unit_card.html", card=card, index=index, total=total, revealed=run.get("revealed", False))
 
     question = get_question_by_id(connection, item_id)
+    boss_name = None
+    if run["unit_type"] == "bosskampf":
+        area = get_area_by_id(connection, run["area_id"])
+        boss_name = area["boss_name"] if area else None
     connection.close()
     options = json.loads(question["options_json"]) if question["options_json"] else None
     return render_template(
@@ -55,6 +60,7 @@ def step():
         total=total,
         feedback=feedback,
         correct_answer=correct_answer,
+        boss_name=boss_name,
     )
 
 

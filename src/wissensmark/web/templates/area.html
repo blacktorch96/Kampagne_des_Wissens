@@ -17,11 +17,19 @@
   <dd>{{ area.decay_pressure }}/3</dd>
   <dt>Sichtbarer Gegnerdruck</dt>
   <dd>{{ area.display_pressure }}/3</dd>
-  {% if area.boss_name %}
-  <dt>Boss</dt>
-  <dd>{{ area.boss_name }} ({{ "freigeschaltet" if area.boss_unlocked else "gesperrt" }})</dd>
-  {% endif %}
 </dl>
+
+{% if area.boss_name %}
+<h2>Boss</h2>
+{% if area.boss_unlocked %}
+<p><a class="button-link" href="{{ url_for('unit.start_boss', area_id=area.id) }}">Bosskampf: {{ area.boss_name }} beginnen</a></p>
+{% else %}
+<p>{{ area.boss_name }} ist noch gesperrt.</p>
+<ul class="lock-reasons">
+  {% for reason in area.boss_lock_reasons %}<li>{{ reason }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
 
 <h2>Räume</h2>
 <ul class="room-list">

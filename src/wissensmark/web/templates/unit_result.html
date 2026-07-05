@@ -4,11 +4,22 @@
 <h1>Ergebnis: {{ result.category }}</h1>
 <p>{{ result.score_correct }} von {{ result.score_total }}</p>
 
+{% if result.unit_type == 'bosskampf' %}
+{% if result.category == 'triumph' %}
+<p class="boss-outcome boss-triumph">Du hast {{ result.boss_name }} besiegt. Das Gebiet ist gesichert.</p>
+{% elif result.category == 'rueckschlag' %}
+<p class="boss-outcome boss-rueckschlag">{{ result.boss_name }} ist verwundet, drängt aber weiter. Der Gegnerdruck steigt.</p>
+{% elif result.category == 'zurueckgedraengt' %}
+<p class="boss-outcome boss-zurueckgedraengt">{{ result.boss_name }} drängt dich aus dem Bossraum zurück. Der Boss bleibt gesperrt, bis das Gebiet stabilisiert ist.</p>
+{% endif %}
+{% endif %}
+
 <h2>Wirkung</h2>
 <ul class="value-list-plain">
   <li>Stabilität: {{ result.stability_before }}/5 &rarr; {{ result.stability_after }}/5</li>
   <li>Gegnerdruck: {{ result.pressure_before }}/3 &rarr; {{ result.pressure_after }}/3</li>
   {% if result.room_completed %}<li>Raum abgeschlossen.</li>{% endif %}
+  {% if result.main_status_after != result.main_status_before %}<li>Gebiet {{ result.main_status_after }}.</li>{% endif %}
 </ul>
 
 <h2>Empfohlene nächste Aktion</h2>

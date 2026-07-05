@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from wissensmark.game.units.base import UnitOutcome
+from wissensmark.game.units.bosskampf import evaluate_bosskampf
 from wissensmark.game.units.encounter import evaluate_encounter
 from wissensmark.game.units.fehlerpfad import evaluate_fehlerpfad
 from wissensmark.game.units.kartenrast import evaluate_kartenrast
@@ -25,5 +26,8 @@ def evaluate_run(run: dict) -> tuple[UnitOutcome, int, int]:
     if run["unit_type"] == "fehlerpfad":
         correct = run["correct_count"]
         return evaluate_fehlerpfad(correct), correct, total
+    if run["unit_type"] == "bosskampf":
+        correct = run["correct_count"]
+        return evaluate_bosskampf(correct, total), correct, total
 
     raise ValueError(f"Unbekannter unit_type: {run['unit_type']!r}")

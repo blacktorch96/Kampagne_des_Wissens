@@ -8,10 +8,10 @@ from wissensmark.clock import Clock
 from wissensmark.db.repo_areas import get_area_by_id, update_area_progress
 from wissensmark.db.repo_progress import finish_session
 from wissensmark.db.repo_rooms import mark_room_completed
-from wissensmark.game.area_status import enter_area
 from wissensmark.game.pressure import apply_pressure_delta
 from wissensmark.game.stability import apply_stability_delta
 from wissensmark.game.units.base import SUCCESS_CATEGORIES, UnitOutcome
+from wissensmark.web.unit_status_progress import next_main_status
 
 
 def apply_unit_outcome(
@@ -20,6 +20,7 @@ def apply_unit_outcome(
     session_id: int,
     area_id: int,
     room_id: int | None,
+    unit_type: str,
     outcome: UnitOutcome,
     score_correct: int,
     score_total: int,
@@ -39,7 +40,15 @@ def apply_unit_outcome(
     else:
         new_pressure = apply_pressure_delta(area["active_pressure"], outcome.pressure_delta)
 
-    new_main_status = enter_area() if area["main_status"] == "entdeckt" else area["main_status"]
+    new_main_status, secured_at = next_main_status(
+        connection,
+        area=area,
+        area_id=area_id,
+        unit_type=unit_type,
+        category=outcome.category,
+        new_pressure=new_pressure,
+        now=now,
+    )
     update_area_progress(
         connection,
         area_id=area_id,
@@ -47,6 +56,7 @@ def apply_unit_outcome(
         active_pressure=new_pressure,
         last_success_at=now if is_success else None,
         main_status=new_main_status,
+        secured_at=secured_at,
     )
 
     room_completed_now = room_id is not None and is_success
@@ -72,4 +82,7 @@ def apply_unit_outcome(
         "pressure_before": area["active_pressure"],
         "pressure_after": new_pressure,
         "room_completed": room_completed_now,
+        "main_status_before": area["main_status"],
+        "main_status_after": new_main_status,
+        "boss_name": area["boss_name"],
     }

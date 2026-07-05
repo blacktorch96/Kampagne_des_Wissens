@@ -40,13 +40,18 @@ def update_area_progress(
     active_pressure: int,
     last_success_at: str | None,
     main_status: str,
+    secured_at: str | None = None,
 ) -> None:
-    """Schreibt das Ergebnis einer Lerneinheit in Stabilität/Druck/Zeitstempel/Status eines Gebiets."""
+    """Schreibt das Ergebnis einer Lerneinheit in Stabilität/Druck/Zeitstempel/Status eines Gebiets.
+
+    secured_at wird nur beim frischen Sichern übergeben (COALESCE erhält den
+    bestehenden Wert sonst, analog zu last_success_at).
+    """
     connection.execute(
         """UPDATE areas SET base_stability = ?, active_pressure = ?, last_success_at = COALESCE(?, last_success_at),
-             main_status = ?
+             main_status = ?, secured_at = COALESCE(?, secured_at)
            WHERE id = ?""",
-        (base_stability, active_pressure, last_success_at, main_status, area_id),
+        (base_stability, active_pressure, last_success_at, main_status, secured_at, area_id),
     )
 
 
