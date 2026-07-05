@@ -39,3 +39,11 @@ den Schleifenzähler statt area["order_index"] (siehe lessons.md).
 `uv run pytest` läuft grün (170 Tests).
 Nächster Schritt: P6 – Einheiten-UI (views_unit.py, Templates für Encounter/
 Kartenrast/Rechenrätsel/Fehlerpfad, Session-Zustand in unit_sessions).
+
+Zusätzlich (außerhalb der P-Reihenfolge, auf Nutzerwunsch): Root-Entry-Points
+`wissensmark.py` (uv run wissensmark.py [import DATEI.md]) und `wsgi.py`
+(für `uv run flask import DATEI.md`) angelegt. Beide entfernen ihr eigenes
+Verzeichnis aus sys.path, sonst verdeckt die gleichnamige Datei das
+installierte wissensmark-Package (siehe lessons.md). Datenbank wird jetzt
+bei jedem App-Start automatisch angelegt (db/bootstrap.py::ensure_database,
+in create_app() verdrahtet).
