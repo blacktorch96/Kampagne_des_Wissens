@@ -9,7 +9,7 @@ from flask import Blueprint, abort, current_app, render_template
 from wissensmark.db.connection import get_connection
 from wissensmark.db.repo_cards import get_cards_by_room
 from wissensmark.db.repo_questions import count_active_questions_for_area, get_questions_by_room
-from wissensmark.db.repo_rooms import count_completed_rooms_for_area, get_rooms_by_area
+from wissensmark.db.repo_rooms import get_rooms_by_area
 from wissensmark.game.rules_config import ROOM_MC_MIN
 from wissensmark.web.area_state import build_area_state
 
@@ -26,10 +26,11 @@ def area_detail(area_id: int):
     if area is None:
         abort(404)
 
-    completed_rooms = count_completed_rooms_for_area(connection, area_id)
+    rooms = get_rooms_by_area(connection, area_id)
+    completed_rooms = sum(1 for room in rooms if room["is_completed"])
     active_pool = count_active_questions_for_area(connection, area_id)
-    state = build_area_state(area, clock, completed_rooms, active_pool)
-    room_views = [_build_room_view(connection, room) for room in get_rooms_by_area(connection, area_id)]
+    state = build_area_state(area, clock, completed_rooms, len(rooms), active_pool)
+    room_views = [_build_room_view(connection, room) for room in rooms]
 
     connection.close()
     return render_template("area.html", area=state, rooms=room_views)

@@ -83,6 +83,15 @@ keinen neuen Engine-Code - last_success_at (P6) und live berechneter
 decay_pressure (P3) lösen den Zeitdruck-Reset bereits automatisch aus,
 P8 musste nur noch die Banner-Anzeige verdrahten. `uv run pytest` läuft
 grün (199 Tests).
+
+Nachträgliche Korrektur (Nutzer hat beim eigenen Testen bemerkt): Boss-
+Freischaltung verlangte nur BOSS_UNLOCK_ROOMS (3) abgeschlossene Räume,
+nicht ALLE Räume des Gebiets - bei mehr als 3 Räumen ließ sich der Boss
+dadurch vorzeitig freischalten. game/unlocking.py::boss_unlocked verlangt
+jetzt completed_rooms >= total_rooms (mit total_rooms >= BOSS_UNLOCK_ROOMS
+als Mindestgröße). total_rooms wird jetzt durch build_area_state und alle
+vier Aufrufstellen durchgereicht (siehe lessons.md P7-Nachtrag).
+`uv run pytest` läuft grün (201 Tests).
 Nächster Schritt (optional, Post-MVP): P9 – Fragengenerierung per Claude.
 
 Zusätzlich (außerhalb der P-Reihenfolge, auf Nutzerwunsch): Root-Entry-Points

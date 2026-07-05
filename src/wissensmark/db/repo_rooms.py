@@ -61,6 +61,15 @@ def count_completed_rooms_for_area(connection: sqlite3.Connection, area_id: int)
     return cursor.fetchone()[0]
 
 
+def count_rooms_for_area(connection: sqlite3.Connection, area_id: int) -> int:
+    """Zählt alle nicht archivierten Räume eines Gebiets (für die Boss-Freischaltung: 'alle Räume abgeschlossen')."""
+    cursor = connection.execute(
+        "SELECT COUNT(*) FROM rooms WHERE area_id = ? AND is_archived = 0",
+        (area_id,),
+    )
+    return cursor.fetchone()[0]
+
+
 def get_room_by_id(connection: sqlite3.Connection, room_id: int) -> sqlite3.Row | None:
     """Liefert einen einzelnen, nicht archivierten Raum über seine ID."""
     cursor = connection.execute("SELECT * FROM rooms WHERE id = ? AND is_archived = 0", (room_id,))

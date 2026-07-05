@@ -9,7 +9,7 @@ from flask import current_app, redirect, render_template, url_for
 from wissensmark.db.connection import get_connection
 from wissensmark.db.repo_areas import get_area_by_id
 from wissensmark.db.repo_questions import count_active_questions_for_area
-from wissensmark.db.repo_rooms import count_completed_rooms_for_area
+from wissensmark.db.repo_rooms import count_completed_rooms_for_area, count_rooms_for_area
 from wissensmark.game.recommender import recommend_next_action
 from wissensmark.web.area_state import build_area_state
 from wissensmark.web.unit_apply import apply_unit_outcome
@@ -52,8 +52,9 @@ def _build_recommendation(connection: sqlite3.Connection, area_id: int, clock):
     """Baut die Folgeempfehlung für die Ergebnisseite anhand des aktualisierten Gebietszustands."""
     area = get_area_by_id(connection, area_id)
     completed_rooms = count_completed_rooms_for_area(connection, area_id)
+    total_rooms = count_rooms_for_area(connection, area_id)
     active_pool = count_active_questions_for_area(connection, area_id)
-    state = build_area_state(area, clock, completed_rooms, active_pool)
+    state = build_area_state(area, clock, completed_rooms, total_rooms, active_pool)
 
     return recommend_next_action(
         active_pressure=state["active_pressure"],

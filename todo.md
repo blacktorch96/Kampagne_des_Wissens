@@ -118,6 +118,7 @@ Stand: **P0 bis P8 abgeschlossen.** MVP damit vollständig; P9 (Fragengenerierun
 - [x] Befestigen (spätere erfolgreiche Wiederholung ≥ 1 Tag nach Sichern) und Meistern (2. spätere erfolgreiche Wiederholung bei Gegnerdruck 0) über `repo_progress.py::count_successful_sessions_since`
 - [x] **DoD:** Gebiet vollständig von „entdeckt” bis „gesichert” spielbar (`tests/web/test_views_boss.py`, per pytest UND curl gegen echten Dev-Server mit der Konzept-Beispieldatei verifiziert)
 - [x] **DoD-Abweichung dokumentiert:** Die im Umsetzungsplan als P7-DoD-Beispiel genannte Zahl „Scheitern mit 6/10” widerspricht der eigenen, bereits in P4 getesteten Boss-Ergebnistabelle (6/10 = 60 % fällt in die 60–79-%-Stufe „Rückschlag”, nicht „Zurückgedrängt”); getestet wurde stattdessen die tatsächlich korrekte Schwelle < 60 % (siehe lessons.md)
+- [x] **Nachträgliche Korrektur (Nutzer-Feedback nach eigenem Testen):** Boss-Freischaltung verlangte ursprünglich nur `BOSS_UNLOCK_ROOMS` (3) abgeschlossene Räume, nicht ALLE Räume des Gebiets — bei mehr als 3 Räumen ließ sich der Boss dadurch vorzeitig freischalten. `unlocking.py::boss_unlocked` verlangt jetzt `completed_rooms >= total_rooms` (mit `total_rooms >= BOSS_UNLOCK_ROOMS` als Mindestgröße), neuer Regressionstest `test_boss_stays_locked_until_all_rooms_are_completed_not_just_three` (siehe lessons.md)
 
 ## P8 – Startseite, Empfehlung, Rückkehrer-Quest ✅
 

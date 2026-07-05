@@ -10,7 +10,7 @@ def test_boss_locked_initially_shows_reasons(boss_client):
     body = boss_client.get("/gebiet/1").get_data(as_text=True)
     assert "Testboss" in body
     assert "ist noch gesperrt" in body
-    assert "Noch nicht alle 3 Räume abgeschlossen (0 von 3)" in body
+    assert "Noch nicht alle Räume abgeschlossen (0 von 3)" in body
     assert "Stabilität zu niedrig (0/5" in body
 
 
@@ -95,3 +95,27 @@ def test_area_fortifies_after_later_success_and_masters_after_second(boss_client
         boss_client.post("/einheit/antwort", data={"antwort": "B"})
     body = boss_client.get("/einheit/schritt", follow_redirects=True).get_data(as_text=True)
     assert "Gebiet gemeistert." in body
+
+
+def test_boss_stays_locked_until_all_rooms_are_completed_not_just_three(boss_four_rooms_client):
+    """Regression: Ein Gebiet mit 4 Räumen darf den Boss erst nach ALLEN 4 freischalten, nicht schon nach 3."""
+    for room_id in (1, 2, 3):
+        boss_four_rooms_client.get(f"/raum/{room_id}/encounter/start")
+        for _ in range(3):
+            boss_four_rooms_client.get("/einheit/schritt")
+            boss_four_rooms_client.post("/einheit/antwort", data={"antwort": "B"})
+        boss_four_rooms_client.get("/einheit/schritt", follow_redirects=True)
+
+    body_three_done = boss_four_rooms_client.get("/gebiet/1").get_data(as_text=True)
+    assert "ist noch gesperrt" in body_three_done
+    assert "Noch nicht alle Räume abgeschlossen (3 von 4)" in body_three_done
+
+    boss_four_rooms_client.get("/raum/4/encounter/start")
+    for _ in range(3):
+        boss_four_rooms_client.get("/einheit/schritt")
+        boss_four_rooms_client.post("/einheit/antwort", data={"antwort": "B"})
+    boss_four_rooms_client.get("/einheit/schritt", follow_redirects=True)
+
+    body_all_done = boss_four_rooms_client.get("/gebiet/1").get_data(as_text=True)
+    assert "ist noch gesperrt" not in body_all_done
+    assert "/gebiet/1/boss/start" in body_all_done

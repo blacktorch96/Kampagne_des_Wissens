@@ -24,11 +24,15 @@ def is_area_secured(main_status: str) -> bool:
     return main_status in SECURED_STATUSES
 
 
-def boss_lock_reasons(completed_rooms: int, effective_stability_value: int, active_pressure: int, active_pool: int) -> list[str]:
+def boss_lock_reasons(
+    completed_rooms: int, total_rooms: int, effective_stability_value: int, active_pressure: int, active_pool: int
+) -> list[str]:
     """Erklärt in Klartext, welche Bedingungen für die Boss-Freischaltung noch fehlen (leer, wenn freigeschaltet)."""
     reasons = []
-    if completed_rooms < BOSS_UNLOCK_ROOMS:
-        reasons.append(f"Noch nicht alle {BOSS_UNLOCK_ROOMS} Räume abgeschlossen ({completed_rooms} von {BOSS_UNLOCK_ROOMS}).")
+    if total_rooms < BOSS_UNLOCK_ROOMS:
+        reasons.append(f"Gebiet hat zu wenige Räume, um einen Boss freizuschalten ({total_rooms} von mindestens {BOSS_UNLOCK_ROOMS}).")
+    elif completed_rooms < total_rooms:
+        reasons.append(f"Noch nicht alle Räume abgeschlossen ({completed_rooms} von {total_rooms}).")
     if effective_stability_value < BOSS_UNLOCK_EFF_STABILITY:
         reasons.append(f"Stabilität zu niedrig ({effective_stability_value}/5, benötigt mindestens {BOSS_UNLOCK_EFF_STABILITY}/5).")
     if active_pressure >= PRESSURE_MAX:
@@ -38,7 +42,9 @@ def boss_lock_reasons(completed_rooms: int, effective_stability_value: int, acti
     return reasons
 
 
-def build_area_state(area_row: sqlite3.Row, clock: Clock, completed_rooms: int, active_pool: int) -> dict:
+def build_area_state(
+    area_row: sqlite3.Row, clock: Clock, completed_rooms: int, total_rooms: int, active_pool: int
+) -> dict:
     """Berechnet den vollständigen Anzeige-Zustand eines Gebiets (Stabilität, Druck, Boss-Status)."""
     last_success_at = _parse_datetime(area_row["last_success_at"])
     decay = decay_pressure(clock.now(), last_success_at)
@@ -58,9 +64,12 @@ def build_area_state(area_row: sqlite3.Row, clock: Clock, completed_rooms: int, 
         "display_pressure": display,
         "is_unstable": is_unstable(area_row["active_pressure"], decay),
         "is_secured": is_area_secured(area_row["main_status"]),
-        "boss_unlocked": boss_unlocked(completed_rooms, eff_stability, area_row["active_pressure"], active_pool),
-        "boss_lock_reasons": boss_lock_reasons(completed_rooms, eff_stability, area_row["active_pressure"], active_pool),
+        "boss_unlocked": boss_unlocked(completed_rooms, total_rooms, eff_stability, area_row["active_pressure"], active_pool),
+        "boss_lock_reasons": boss_lock_reasons(
+            completed_rooms, total_rooms, eff_stability, area_row["active_pressure"], active_pool
+        ),
         "completed_rooms": completed_rooms,
+        "total_rooms": total_rooms,
     }
 
 

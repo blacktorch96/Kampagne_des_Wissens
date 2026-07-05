@@ -27,13 +27,20 @@ def area_unlocked(area_index: int, previous_areas_secured: list[bool]) -> bool:
 
 def boss_unlocked(
     completed_rooms: int,
+    total_rooms: int,
     effective_stability: int,
     active_pressure: int,
     active_auto_gradable_pool: int,
 ) -> bool:
-    """Boss-Freischaltung: mindestens 3 Räume, Stabilität >= 3/5, kein Instabilitäts-Druck, Poolgröße."""
+    """Boss-Freischaltung: ALLE Räume abgeschlossen (mindestens BOSS_UNLOCK_ROOMS insgesamt), Stabilität >= 3/5, kein Instabilitäts-Druck, Poolgröße.
+
+    "Alle Räume" statt nur BOSS_UNLOCK_ROOMS abgeschlossener Räume, weil sich
+    beim Spieltest zeigte, dass sonst ein Gebiet mit mehr als BOSS_UNLOCK_ROOMS
+    Räumen den Boss freischaltet, obwohl noch unbearbeitete Räume übrig sind.
+    """
     return (
-        completed_rooms >= BOSS_UNLOCK_ROOMS
+        total_rooms >= BOSS_UNLOCK_ROOMS
+        and completed_rooms >= total_rooms
         and effective_stability >= BOSS_UNLOCK_EFF_STABILITY
         and active_pressure < 3
         and active_auto_gradable_pool >= AREA_BOSS_POOL_MIN

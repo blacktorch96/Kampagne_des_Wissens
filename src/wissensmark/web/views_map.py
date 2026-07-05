@@ -9,7 +9,7 @@ from flask import Blueprint, current_app, render_template
 from wissensmark.db.connection import get_connection
 from wissensmark.db.repo_areas import get_areas_by_region
 from wissensmark.db.repo_questions import count_active_questions_for_area
-from wissensmark.db.repo_rooms import count_completed_rooms_for_area
+from wissensmark.db.repo_rooms import count_completed_rooms_for_area, count_rooms_for_area
 from wissensmark.game.unlocking import area_unlocked
 from wissensmark.web.area_state import build_area_state
 from wissensmark.web.start_state import build_start_state
@@ -45,8 +45,9 @@ def _build_region_view(connection: sqlite3.Connection, region: sqlite3.Row, cloc
 
     for area in areas:
         completed_rooms = count_completed_rooms_for_area(connection, area["id"])
+        total_rooms = count_rooms_for_area(connection, area["id"])
         active_pool = count_active_questions_for_area(connection, area["id"])
-        state = build_area_state(area, clock, completed_rooms, active_pool)
+        state = build_area_state(area, clock, completed_rooms, total_rooms, active_pool)
         state["unlocked"] = area_unlocked(area["order_index"], secured_so_far)
         area_views.append(state)
         secured_so_far.append(state["is_secured"])

@@ -265,3 +265,37 @@ def unlock_boss():
             client.get("/einheit/schritt", follow_redirects=True)
 
     return _unlock
+
+
+BOSS_READY_MARKDOWN_FOUR_ROOMS = (
+    "# Testmodul\n\n## Bossgebiet\n\n```game\ntype: area\nname: Bossgebiet\nboss: Testboss\n```\n\n"
+    + _boss_room_markdown("Raum1")
+    + _boss_room_markdown("Raum2")
+    + _boss_room_markdown("Raum3")
+    + _boss_room_markdown("Raum4")
+)
+
+
+@pytest.fixture
+def app_with_boss_four_rooms_content(tmp_path):
+    """Wie app_with_boss_ready_content, aber mit einem VIERTEN Raum - für den 'alle Räume'-Regressionstest."""
+    db_path = tmp_path / "boss_four_rooms.sqlite"
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    create_schema(connection)
+
+    clock = FixedClock(datetime(2026, 1, 1))
+    plan = build_plan(connection, BOSS_READY_MARKDOWN_FOUR_ROOMS, source_file="boss_four_rooms.md")
+    apply_plan(connection, plan, clock)
+    connection.close()
+
+    app = create_app(clock=clock, db_path=db_path)
+    app.config["TESTING"] = True
+    return app
+
+
+@pytest.fixture
+def boss_four_rooms_client(app_with_boss_four_rooms_content):
+    """Liefert einen Flask-Test-Client für die App mit vier Räumen im Bossgebiet."""
+    return app_with_boss_four_rooms_content.test_client()

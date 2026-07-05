@@ -34,18 +34,19 @@ def test_only_last_three_previous_areas_count():
 
 
 BOSS_UNLOCK_SCENARIOS = [
-    # completed_rooms, effective_stability, active_pressure, pool, expected
-    (3, 3, 0, 10, True),  # alle Bedingungen exakt an der Grenze erfüllt
-    (2, 3, 0, 10, False),  # zu wenige abgeschlossene Räume
-    (3, 2, 0, 10, False),  # Stabilität unter 3/5
-    (3, 3, 3, 10, False),  # aktiver Druck bei 3 (Instabilität) sperrt den Boss
-    (3, 3, 0, 9, False),  # Fragenpool unter dem Minimum
-    (5, 5, 2, 15, True),  # komfortabel über allen Schwellen
-    (3, 3, 2, 10, True),  # aktiver Druck 2 ist noch erlaubt (< 3)
+    # completed_rooms, total_rooms, effective_stability, active_pressure, pool, expected
+    (3, 3, 3, 0, 10, True),  # alle Bedingungen exakt an der Grenze erfüllt, alle 3 von 3 Räumen fertig
+    (2, 3, 3, 0, 10, False),  # zu wenige abgeschlossene Räume (2 von 3)
+    (3, 5, 3, 0, 10, False),  # 3 abgeschlossen, aber Gebiet hat 5 Räume insgesamt - noch nicht ALLE fertig
+    (3, 3, 2, 0, 10, False),  # Stabilität unter 3/5
+    (3, 3, 3, 3, 10, False),  # aktiver Druck bei 3 (Instabilität) sperrt den Boss
+    (3, 3, 3, 0, 9, False),  # Fragenpool unter dem Minimum
+    (5, 5, 5, 2, 15, True),  # komfortabel über allen Schwellen, alle 5 von 5 Räumen
+    (3, 3, 3, 2, 10, True),  # aktiver Druck 2 ist noch erlaubt (< 3)
 ]
 
 
-@pytest.mark.parametrize(("rooms", "stability", "pressure", "pool", "expected"), BOSS_UNLOCK_SCENARIOS)
-def test_boss_unlocked_scenarios(rooms, stability, pressure, pool, expected):
-    """boss_unlocked gemäß Umsetzungsplan Abschnitt 5, 7 Szenarien über alle vier Bedingungen."""
-    assert boss_unlocked(rooms, stability, pressure, pool) is expected
+@pytest.mark.parametrize(("completed", "total", "stability", "pressure", "pool", "expected"), BOSS_UNLOCK_SCENARIOS)
+def test_boss_unlocked_scenarios(completed, total, stability, pressure, pool, expected):
+    """boss_unlocked gemäß Umsetzungsplan Abschnitt 5 plus 'alle Räume abgeschlossen'-Korrektur (siehe lessons.md)."""
+    assert boss_unlocked(completed, total, stability, pressure, pool) is expected

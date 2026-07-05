@@ -8,7 +8,7 @@ from wissensmark.db.connection import get_connection
 from wissensmark.db.repo_areas import get_area_by_id
 from wissensmark.db.repo_progress import create_session
 from wissensmark.db.repo_questions import count_active_questions_for_area
-from wissensmark.db.repo_rooms import count_completed_rooms_for_area, get_room_by_id
+from wissensmark.db.repo_rooms import count_completed_rooms_for_area, count_rooms_for_area, get_room_by_id
 from wissensmark.web.area_state import build_area_state
 from wissensmark.web.unit_blueprint import bp
 from wissensmark.web.unit_selection import (
@@ -102,8 +102,9 @@ def start_boss(area_id: int):
         abort(404)
 
     completed_rooms = count_completed_rooms_for_area(connection, area_id)
+    total_rooms = count_rooms_for_area(connection, area_id)
     active_pool = count_active_questions_for_area(connection, area_id)
-    state = build_area_state(area, clock, completed_rooms, active_pool)
+    state = build_area_state(area, clock, completed_rooms, total_rooms, active_pool)
     if not state["boss_unlocked"]:
         connection.close()
         return redirect(url_for("area.area_detail", area_id=area_id))
