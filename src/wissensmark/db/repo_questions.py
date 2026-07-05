@@ -1,0 +1,91 @@
+"""Persistenz für Fragen (questions): Matching über external_id, sonst Hash+Raum."""
+
+from __future__ import annotations
+
+import sqlite3
+
+from wissensmark.db.repo_common import require_id
+
+
+def get_question_by_external_id(connection: sqlite3.Connection, external_id: str) -> sqlite3.Row | None:
+    """Liefert eine Frage über ihre stabile externe ID, unabhängig vom Raum."""
+    cursor = connection.execute("SELECT * FROM questions WHERE external_id = ?", (external_id,))
+    return cursor.fetchone()
+
+
+def get_question_by_room_and_hash(
+    connection: sqlite3.Connection, room_id: int, content_hash: str
+) -> sqlite3.Row | None:
+    """Liefert eine ID-lose Frage im selben Raum mit identischem Content-Hash."""
+    cursor = connection.execute(
+        """SELECT * FROM questions
+           WHERE room_id = ? AND content_hash = ? AND external_id IS NULL AND status != 'archived'""",
+        (room_id, content_hash),
+    )
+    return cursor.fetchone()
+
+
+def get_questions_by_room(connection: sqlite3.Connection, room_id: int) -> list[sqlite3.Row]:
+    """Liefert alle nicht archivierten Fragen eines Raums."""
+    cursor = connection.execute(
+        "SELECT * FROM questions WHERE room_id = ? AND status != 'archived'", (room_id,)
+    )
+    return cursor.fetchall()
+
+
+def insert_question(connection: sqlite3.Connection, *, room_id: int, fields: dict, now: str) -> int:
+    """Legt eine neue Frage an, gibt die Frage-ID zurück."""
+    cursor = connection.execute(
+        """INSERT INTO questions
+           (room_id, external_id, qtype, status, question, options_json, answer, unit, tolerance,
+            difficulty, tags, hint, explanation, origin, content_hash, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'markdown', ?, ?, ?)""",
+        (
+            room_id,
+            fields["external_id"],
+            fields["qtype"],
+            fields["status"],
+            fields["question"],
+            fields["options_json"],
+            fields["answer"],
+            fields["unit"],
+            fields["tolerance"],
+            fields["difficulty"],
+            fields["tags"],
+            fields["hint"],
+            fields["explanation"],
+            fields["content_hash"],
+            now,
+            now,
+        ),
+    )
+    return require_id(cursor)
+
+
+def update_question(connection: sqlite3.Connection, *, question_id: int, room_id: int, fields: dict, now: str) -> None:
+    """Aktualisiert eine bestehende Frage anhand ihrer ID, behält die ID (und damit den Verlauf)."""
+    connection.execute(
+        """UPDATE questions SET
+             room_id = ?, external_id = ?, qtype = ?, status = ?, question = ?, options_json = ?,
+             answer = ?, unit = ?, tolerance = ?, difficulty = ?, tags = ?, hint = ?, explanation = ?,
+             content_hash = ?, updated_at = ?
+           WHERE id = ?""",
+        (
+            room_id,
+            fields["external_id"],
+            fields["qtype"],
+            fields["status"],
+            fields["question"],
+            fields["options_json"],
+            fields["answer"],
+            fields["unit"],
+            fields["tolerance"],
+            fields["difficulty"],
+            fields["tags"],
+            fields["hint"],
+            fields["explanation"],
+            fields["content_hash"],
+            now,
+            question_id,
+        ),
+    )

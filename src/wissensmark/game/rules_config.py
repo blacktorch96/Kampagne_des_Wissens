@@ -1,0 +1,28 @@
+"""Alle Spielregel-Konstanten der Beschlussfassung 2.0 an einem Ort (Umsetzungsplan Abschnitt 5)."""
+
+# Zeitverfall (Tage seit last_success_at -> decay_pressure)
+DECAY_THRESHOLDS = {7: 1, 14: 2, 21: 3}
+
+# Einheitengrößen
+ENCOUNTER_QUESTIONS = 3
+KARTENRAST_CARDS = 5
+FEHLERPFAD_QUESTIONS = 3
+RECHENRAETSEL_MIN, RECHENRAETSEL_MAX = 1, 3
+
+# Boss
+BOSS_QUESTION_COUNT = 10
+BOSS_MAX_ERRORS = 2
+BOSS_ERROR_SHARE_MAX = 3
+BOSS_CALC_SHARE_MAX = 2
+
+# Poolgrößen
+ROOM_MC_MIN = 3
+ROOM_MC_RECOMMENDED = 5
+AREA_BOSS_POOL_MIN = 10
+AREA_BOSS_POOL_RECOMMENDED = 15
+
+# Freischaltung
+FREE_AREAS = 3
+UNLOCK_REQUIRED_SECURED = 2
+BOSS_UNLOCK_ROOMS = 3
+BOSS_UNLOCK_EFF_STABILITY = 3

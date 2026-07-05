@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 und P1 abgeschlossen.** P2 (Import-Pipeline mit Matching) ist der nächste Schritt.
+Stand: **P0, P1 und P2 abgeschlossen.** P3 (Engine-Kern: Stabilität, Druck, Freischaltung) ist der nächste Schritt.
 
 ---
 
@@ -35,19 +35,23 @@ Stand: **P0 und P1 abgeschlossen.** P2 (Import-Pipeline mit Matching) ist der n�
 - [x] **DoD:** `05_beispiel_markdown_import.md` wird vollständig und korrekt geparst
 - [x] **DoD:** mindestens 15 Parser-Tests grün (28 Importer-Tests, 32 gesamt)
 
-## P2 – Import-Pipeline mit Matching
+## P2 – Import-Pipeline mit Matching ✅
 
-- [ ] `importer/matcher.py` (Match-Reihenfolge: ID → Hash+Position → neu)
-- [ ] `importer/validator.py` (Pflichtfelder, Poolgrößen-Warnungen nach Abschnitt 5)
-- [ ] `importer/pipeline.py` (Vorschau bauen, nach Bestätigung übernehmen, verschwundene Objekte auf `archived`)
-- [ ] `importer/report.py` (rich-Ausgabe der Vorschau)
-- [ ] `scripts/import_markdown.py` (rich-Tabellen: neu/geändert/archiviert/Warnungen)
-- [ ] Kein automatisches Rückschreiben ins Markdown
-- [ ] Archivieren statt Löschen
-- [ ] Idempotenz-Test: Reimport ohne Änderung erzeugt null Änderungen
-- [ ] **DoD:** Frage im Markdown ändern, reimportieren → Update über ID, Verlauf bleibt erhalten
-- [ ] **DoD:** Frage entfernen, reimportieren → Status `archived`
-- [ ] **DoD:** Idempotenz-Test grün
+- [x] `importer/matcher.py` (reine Entscheidungsfunktionen: ID → Hash+Position → neu, für Fragen/Karten)
+- [x] Gebiete/Räume matchen abweichend **nur über Position** (order_index), Hash nur für "geändert"-Anzeige — bewusste Abweichung vom wörtlichen Plantext, mit Nutzer abgestimmt (siehe lessons.md), da sonst Tippfehlerkorrekturen den Spielfortschritt (base_stability/active_pressure am area_id) zerstören würden
+- [x] `importer/validator.py` (Pflichtfelder nach 03_markdown_standard.md, Poolgrößen-Warnungen nach `game/rules_config.py`)
+- [x] `importer/pipeline.py` + `pipeline_build.py`/`pipeline_build_room.py`/`pipeline_build_content.py` (Vorschau, reine DB-Lesezugriffe) + `pipeline_apply.py` (Übernahme, einziger Schreib-/Commit-Schritt)
+- [x] `db/repo_structure.py`/`repo_areas.py`/`repo_rooms.py`/`repo_questions.py`/`repo_cards.py`/`repo_common.py` (Persistenz, in P2 zusätzlich zu den ursprünglich für P2 vorgesehenen Dateien nötig geworden)
+- [x] `importer/report.py` (rich-Tabellen: Struktur, Fragen/Karten, Warnungen, Archivierungs-Summary)
+- [x] `scripts/import_markdown.py` (Vorschau anzeigen, Bestätigung abfragen, dann übernehmen; UTF-8-Stdout-Fix für Windows-Konsolen)
+- [x] Kein automatisches Rückschreiben ins Markdown
+- [x] Archivieren statt Löschen (`is_archived`/`status='archived'`, nie DELETE)
+- [x] Idempotenz-Test: Reimport ohne Änderung erzeugt null Änderungen
+- [x] **DoD:** Frage im Markdown ändern, reimportieren → Update über ID, Verlauf bleibt erhalten
+- [x] **DoD:** Frage entfernen, reimportieren → Status `archived`
+- [x] **DoD:** Idempotenz-Test grün
+- [x] `content_mapping`-Tabelle (aus P0-Schema) bewusst nicht genutzt — Matching läuft über `order_index` (Struktur) bzw. `external_id`+`content_hash` (Fragen/Karten) direkt, siehe lessons.md
+- [x] Nachtrag P0: `db/schema.py` war mit 171 Zeilen über dem Limit, gesplittet in `schema_structure.py`/`schema_content.py`
 
 ## P3 – Engine-Kern: Stabilität, Druck, Freischaltung
 
