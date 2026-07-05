@@ -1,5 +1,10 @@
 """Alle Spielregel-Konstanten der Beschlussfassung 2.0 an einem Ort (Umsetzungsplan Abschnitt 5)."""
 
+# Wertebereiche
+STABILITY_MIN, STABILITY_MAX = 0, 5
+PRESSURE_MIN, PRESSURE_MAX = 0, 3
+UNSTABLE_THRESHOLD = 3
+
 # Zeitverfall (Tage seit last_success_at -> decay_pressure)
 DECAY_THRESHOLDS = {7: 1, 14: 2, 21: 3}
 

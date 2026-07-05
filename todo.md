@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0, P1 und P2 abgeschlossen.** P3 (Engine-Kern: Stabilität, Druck, Freischaltung) ist der nächste Schritt.
+Stand: **P0 bis P3 abgeschlossen.** P4 (Lerneinheiten-Engine) ist der nächste Schritt.
 
 ---
 
@@ -53,20 +53,20 @@ Stand: **P0, P1 und P2 abgeschlossen.** P3 (Engine-Kern: Stabilität, Druck, Fre
 - [x] `content_mapping`-Tabelle (aus P0-Schema) bewusst nicht genutzt — Matching läuft über `order_index` (Struktur) bzw. `external_id`+`content_hash` (Fragen/Karten) direkt, siehe lessons.md
 - [x] Nachtrag P0: `db/schema.py` war mit 171 Zeilen über dem Limit, gesplittet in `schema_structure.py`/`schema_content.py`
 
-## P3 – Engine-Kern: Stabilität, Druck, Freischaltung
+## P3 – Engine-Kern: Stabilität, Druck, Freischaltung ✅
 
-- [ ] `game/rules_config.py` (alle Konstanten aus Abschnitt 5)
-- [ ] `game/stability.py` (base/effective stability, decay)
-- [ ] `game/pressure.py` (active/decay/display pressure)
-- [ ] `game/unlocking.py` (Gebiets- und Boss-Freischaltung)
-- [ ] `game/area_status.py` (Statusübergänge: sichern → befestigen → meistern)
-- [ ] Reine Funktionen über dataclass-Zustände, Clock injiziert, keine DB-Zugriffe
-- [ ] Szenariotabelle aus Beschlussfassung 2.0 Abschnitt 1 als parametrisierter Test (7 Zeilen, erwartetes `boss_unlocked`)
-- [ ] Zeitverfall-Grenzwerte testen: Tag 6/7/13/14/20/21
-- [ ] Gebietsfreischaltung „2 der vorherigen 3“ testen
-- [ ] Statusübergänge sichern → befestigen → meistern testen
-- [ ] **DoD:** alle Szenarien grün
-- [ ] **DoD:** kein Engine-Modul importiert Flask oder sqlite3
+- [x] `game/rules_config.py` (alle Konstanten aus Abschnitt 5, um STABILITY_MIN/MAX, PRESSURE_MIN/MAX, UNSTABLE_THRESHOLD ergänzt)
+- [x] `game/stability.py` (base/effective stability, Delta mit Klemmung 0..5)
+- [x] `game/pressure.py` (active/decay/display pressure, Delta mit Klemmung 0..3)
+- [x] `game/unlocking.py` (Gebiets- und Boss-Freischaltung)
+- [x] `game/area_status.py` (Statusübergänge: sichern → befestigen → meistern)
+- [x] Reine Funktionen, Clock nur als Parameter, keine DB-Zugriffe (per grep verifiziert: kein Flask/sqlite3-Import in game/)
+- [x] Szenariotabelle aus "Beschlussfassung 2.0 Abschnitt 1" existiert nicht als Datei im Repo → 7 Zeilen selbst aus der Formel in Umsetzungsplan Abschnitt 5 abgeleitet (deckt alle vier Bedingungen einzeln ab), siehe lessons.md
+- [x] Zeitverfall-Grenzwerte getestet: Tag 6/7/13/14/20/21
+- [x] Gebietsfreischaltung „2 der vorherigen 3“ getestet (inkl. „nur die letzten 3 zählen“)
+- [x] Statusübergänge sichern → befestigen → meistern getestet
+- [x] **DoD:** alle Szenarien grün (49 neue Tests, 108 gesamt)
+- [x] **DoD:** kein Engine-Modul importiert Flask oder sqlite3
 
 ## P4 – Lerneinheiten-Engine
 
