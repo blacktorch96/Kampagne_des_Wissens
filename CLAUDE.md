@@ -92,7 +92,17 @@ jetzt completed_rooms >= total_rooms (mit total_rooms >= BOSS_UNLOCK_ROOMS
 als Mindestgröße). total_rooms wird jetzt durch build_area_state und alle
 vier Aufrufstellen durchgereicht (siehe lessons.md P7-Nachtrag).
 `uv run pytest` läuft grün (201 Tests).
-Nächster Schritt (optional, Post-MVP): P9 – Fragengenerierung per Claude.
+
+P9 abgeschlossen (Post-MVP): Fragengenerierung per Claude. Prompt-Vorlage
+liegt jetzt unter docs/prompts/fragengenerierung.md (per git mv umbenannt,
+lag vorher unter anderem Dateinamen bereits vor). Neue Review-Ansicht
+(web/views_review.py, Route /review, Nav-Link im Header): Liste aller
+draft-/needs_review-Fragen mit Gebiets-/Raumkontext, Aktionen active/
+needs_review/disabled (nur Fragen, keine Karten - der Plan spricht nur
+von "draft-Fragen", cards.status hat auch kein draft-Default). Import-
+warnungen bei zu kleinem Fragenpool verlinken jetzt die Prompt-Vorlage als
+nächsten Schritt (validator.py). `uv run pytest` läuft grün (208 Tests).
+Damit ist der komplette Umsetzungsplan (P0-P9) abgearbeitet.
 
 Zusätzlich (außerhalb der P-Reihenfolge, auf Nutzerwunsch): Root-Entry-Points
 `wissensmark.py` (uv run wissensmark.py [import DATEI.md]) und `wsgi.py`

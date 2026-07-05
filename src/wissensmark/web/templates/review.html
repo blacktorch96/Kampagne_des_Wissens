@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Review – Wissensmark{% endblock %}
+{% block content %}
+<h1>Fragen-Review</h1>
+
+{% if not questions %}
+<p>Keine Fragen zur Prüfung - alle Entwürfe sind bereits freigegeben oder zurückgestellt.</p>
+{% else %}
+<ul class="review-list">
+  {% for q in questions %}
+  <li class="review-item">
+    <p class="status-label">{{ q.area_title }} &rsaquo; {{ q.room_title }} — Status: {{ q.status }}</p>
+    <p>{{ q.question }}</p>
+    {% if q.options %}
+    <ul class="options">
+      {% for letter, text in q.options.items() %}
+      <li><strong>{{ letter }}</strong>{{ " (richtig)" if letter == q.answer else "" }} — {{ text }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Antwort: {{ q.answer }}{% if q.unit %} {{ q.unit }}{% endif %}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('review.set_status', question_id=q.id) }}" class="review-actions">
+      <button type="submit" name="status" value="active">Freigeben (active)</button>
+      <button type="submit" name="status" value="needs_review">Zurückstellen (needs_review)</button>
+      <button type="submit" name="status" value="disabled">Verwerfen (disabled)</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

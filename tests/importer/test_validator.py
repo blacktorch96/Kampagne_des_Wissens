@@ -94,3 +94,9 @@ def test_area_boss_pool_below_minimum_warns_boss_locked():
 def test_area_boss_pool_at_recommended_has_no_warning():
     """Ab AREA_BOSS_POOL_RECOMMENDED aktiven Fragen gibt es keine Poolgrößen-Warnung mehr."""
     assert validate_area_boss_pool(15, "Testgebiet", "1") is None
+
+
+def test_pool_warnings_point_to_the_generation_prompt_template():
+    """P9: Poolgrößen-Warnungen nennen die Prompt-Vorlage zur Fragengenerierung als nächsten Schritt."""
+    assert "docs/prompts/fragengenerierung.md" in validate_room_mc_pool(2, "Testraum", "1/1").message
+    assert "docs/prompts/fragengenerierung.md" in validate_area_boss_pool(4, "Testgebiet", "1").message

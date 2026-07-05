@@ -299,3 +299,91 @@ def app_with_boss_four_rooms_content(tmp_path):
 def boss_four_rooms_client(app_with_boss_four_rooms_content):
     """Liefert einen Flask-Test-Client für die App mit vier Räumen im Bossgebiet."""
     return app_with_boss_four_rooms_content.test_client()
+
+
+REVIEW_MARKDOWN = """# Testmodul
+
+## Testgebiet
+
+```game
+type: area
+name: Testgebiet
+```
+
+### Testraum
+
+```game
+type: room
+name: Testraum
+preferred_unit: encounter
+```
+
+```question
+type: multiple_choice
+id: q-active-1
+status: active
+question: Aktive Frage?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+
+```question
+type: multiple_choice
+id: q-draft-1
+status: draft
+question: Entwurf 1?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+
+```question
+type: multiple_choice
+id: q-draft-2
+status: draft
+question: Entwurf 2?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+
+```question
+type: multiple_choice
+id: q-draft-3
+status: draft
+question: Entwurf 3?
+options:
+  A: Falsch
+  B: Richtig
+answer: B
+```
+"""
+
+
+@pytest.fixture
+def app_with_review_content(tmp_path):
+    """Flask-App mit 1 aktiver und 3 draft-MC-Fragen in einem Raum - für die Review-Ansicht (P9)."""
+    db_path = tmp_path / "review.sqlite"
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    create_schema(connection)
+
+    clock = FixedClock(datetime(2026, 1, 1))
+    plan = build_plan(connection, REVIEW_MARKDOWN, source_file="review.md")
+    apply_plan(connection, plan, clock)
+    connection.close()
+
+    app = create_app(clock=clock, db_path=db_path)
+    app.config["TESTING"] = True
+    return app
+
+
+@pytest.fixture
+def review_client(app_with_review_content):
+    """Liefert einen Flask-Test-Client für die App mit draft-Fragen zur Review."""
+    return app_with_review_content.test_client()

@@ -32,11 +32,13 @@ def create_app(clock: Clock | None = None, db_path: Path | None = None) -> Flask
 
     from wissensmark.web.views_area import bp as area_bp
     from wissensmark.web.views_map import bp as map_bp
+    from wissensmark.web.views_review import bp as review_bp
     from wissensmark.web.views_unit import bp as unit_bp
 
     app.register_blueprint(map_bp)
     app.register_blueprint(area_bp)
     app.register_blueprint(unit_bp)
+    app.register_blueprint(review_bp)
     _register_cli(app)
 
     return app

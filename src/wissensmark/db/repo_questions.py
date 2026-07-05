@@ -126,3 +126,23 @@ def get_question_by_id(connection: sqlite3.Connection, question_id: int) -> sqli
     """Liefert eine einzelne Frage über ihre ID."""
     cursor = connection.execute("SELECT * FROM questions WHERE id = ?", (question_id,))
     return cursor.fetchone()
+
+
+def get_questions_by_statuses(connection: sqlite3.Connection, statuses: list[str]) -> list[sqlite3.Row]:
+    """Liefert Fragen mit einem der angegebenen Status samt Gebiets-/Raumkontext (Review-Ansicht, P9)."""
+    placeholders = ",".join("?" for _ in statuses)
+    cursor = connection.execute(
+        f"""SELECT questions.*, rooms.title AS room_title, areas.title AS area_title
+            FROM questions
+            JOIN rooms ON rooms.id = questions.room_id
+            JOIN areas ON areas.id = rooms.area_id
+            WHERE questions.status IN ({placeholders})
+            ORDER BY questions.updated_at DESC""",
+        statuses,
+    )
+    return cursor.fetchall()
+
+
+def update_question_status(connection: sqlite3.Connection, question_id: int, status: str, now: str) -> None:
+    """Setzt den Status einer Frage nach fachlicher Prüfung (Review-Ansicht, P9)."""
+    connection.execute("UPDATE questions SET status = ?, updated_at = ? WHERE id = ?", (status, now, question_id))

@@ -131,13 +131,15 @@ Stand: **P0 bis P8 abgeschlossen.** MVP damit vollständig; P9 (Fragengenerierun
 
 **→ Ende des MVP nach P8.**
 
-## P9 – Fragengenerierung per Claude (Post-MVP)
+## P9 – Fragengenerierung per Claude (Post-MVP) ✅
 
-- [ ] `docs/prompts/fragengenerierung.md` ins Repo übernehmen
-- [ ] Review-Ansicht im Web-UI: Liste aller `draft`-Fragen, Aktionen `active`/`needs_review`/`disabled`
-- [ ] Importwarnung aus P2 verlinkt die Prompt-Vorlage als nächsten Schritt
-- [ ] **DoD:** aus Beispielabschnitt 5 Draft-MC-Fragen erzeugen, importieren, in Review-Ansicht auf `active` setzen, erscheinen im Encounter-Pool
-- [ ] **DoD:** vor Freigabe erscheinen sie in keiner Lerneinheit
+- [x] `docs/prompts/fragengenerierung.md` ins Repo übernommen (lag bereits unter einem anderen Dateinamen vor, `git mv` auf den im Plan genannten Pfad, siehe lessons.md)
+- [x] Review-Ansicht im Web-UI (`web/views_review.py`, Route `/review`): Liste aller `draft`/`needs_review`-Fragen samt Gebiets-/Raumkontext, Aktionen `active`/`needs_review`/`disabled`
+- [x] `db/repo_questions.py::get_questions_by_statuses`/`update_question_status` (neu)
+- [x] Nav-Link "Review" im Header (`base.html`), damit die Ansicht ohne URL-Kenntnis erreichbar ist
+- [x] Importwarnung aus P2 verlinkt die Prompt-Vorlage als nächsten Schritt (`validator.py`, beide Poolgrößen-Warnungen von Raum und Gebiet)
+- [x] **DoD:** draft-Fragen erzeugen (Test-Fixture statt Live-Claude-Aufruf, wie schon in P6–P8 wegen Poolgrößen-Anforderungen üblich, siehe lessons.md), importieren, in Review-Ansicht auf `active` setzen, erscheinen im Encounter-Pool (`tests/web/test_views_review.py`)
+- [x] **DoD:** vor Freigabe erscheinen sie in keiner Lerneinheit (Encounter bleibt unverfügbar, solange nur die eine aktive Frage unter `ROOM_MC_MIN` liegt)
 
 ---
 

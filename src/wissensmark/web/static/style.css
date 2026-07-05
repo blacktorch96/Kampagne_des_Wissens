@@ -26,6 +26,9 @@ body {
 .site-header {
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .site-title {
@@ -33,6 +36,12 @@ body {
   text-decoration: none;
   font-size: 1.25rem;
   letter-spacing: 0.05em;
+}
+
+.site-nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
 }
 
 main {
@@ -248,4 +257,23 @@ h1, h2, h3 {
 
 .quest-banner {
   border-color: var(--unstable);
+}
+
+.review-list {
+  list-style: none;
+  padding: 0;
+}
+
+.review-item {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.review-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
 }

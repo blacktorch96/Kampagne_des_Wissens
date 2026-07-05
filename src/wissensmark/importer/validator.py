@@ -39,19 +39,23 @@ def validate_card(card: CardBlock, position_path: str) -> list[ImportWarning]:
     return warnings
 
 
+_GENERATION_HINT = "Vorlage zur Fragengenerierung: docs/prompts/fragengenerierung.md."
+
+
 def validate_room_mc_pool(active_mc_count: int, room_title: str, position_path: str) -> ImportWarning | None:
     """Warnt, wenn ein Raum zu wenige aktive Multiple-Choice-Fragen für einen Encounter hat."""
     if active_mc_count < ROOM_MC_MIN:
         return ImportWarning(
             "warning",
             f"Raum '{room_title}': nur {active_mc_count} aktive MC-Fragen "
-            f"(< {ROOM_MC_MIN}) - Encounter nicht verfügbar.",
+            f"(< {ROOM_MC_MIN}) - Encounter nicht verfügbar. {_GENERATION_HINT}",
             position_path,
         )
     if active_mc_count < ROOM_MC_RECOMMENDED:
         return ImportWarning(
             "warning",
-            f"Raum '{room_title}': {active_mc_count} aktive MC-Fragen (empfohlen: {ROOM_MC_RECOMMENDED}).",
+            f"Raum '{room_title}': {active_mc_count} aktive MC-Fragen "
+            f"(empfohlen: {ROOM_MC_RECOMMENDED}). {_GENERATION_HINT}",
             position_path,
         )
     return None
@@ -63,13 +67,14 @@ def validate_area_boss_pool(active_pool_count: int, area_title: str, position_pa
         return ImportWarning(
             "warning",
             f"Gebiet '{area_title}': nur {active_pool_count} aktive Fragen "
-            f"(< {AREA_BOSS_POOL_MIN}) - Boss nicht freischaltbar.",
+            f"(< {AREA_BOSS_POOL_MIN}) - Boss nicht freischaltbar. {_GENERATION_HINT}",
             position_path,
         )
     if active_pool_count < AREA_BOSS_POOL_RECOMMENDED:
         return ImportWarning(
             "warning",
-            f"Gebiet '{area_title}': {active_pool_count} aktive Fragen (empfohlen: {AREA_BOSS_POOL_RECOMMENDED}).",
+            f"Gebiet '{area_title}': {active_pool_count} aktive Fragen "
+            f"(empfohlen: {AREA_BOSS_POOL_RECOMMENDED}). {_GENERATION_HINT}",
             position_path,
         )
     return None
