@@ -30,9 +30,15 @@
     <strong>{{ room.game_name }}</strong>{% if room.is_completed %} ✓{% endif %}
     {% if room.encounter_name %}<span class="encounter-name"> — Gegner: {{ room.encounter_name }}</span>{% endif %}
     <ul class="room-actions">
-      {% if room.encounter_available %}<li>Encounter verfügbar</li>{% endif %}
-      {% if room.kartenrast_available %}<li>Kartenrast verfügbar</li>{% endif %}
-      {% if room.rechenraetsel_available %}<li>Rechenrätsel verfügbar</li>{% endif %}
+      {% if room.encounter_available %}
+      <li><a href="{{ url_for('unit.start_room_unit', room_id=room.id, unit_type='encounter') }}">Encounter starten</a></li>
+      {% endif %}
+      {% if room.kartenrast_available %}
+      <li><a href="{{ url_for('unit.start_room_unit', room_id=room.id, unit_type='kartenrast') }}">Kartenrast starten</a></li>
+      {% endif %}
+      {% if room.rechenraetsel_available %}
+      <li><a href="{{ url_for('unit.start_room_unit', room_id=room.id, unit_type='rechenraetsel') }}">Rechenrätsel starten</a></li>
+      {% endif %}
       {% if not (room.encounter_available or room.kartenrast_available or room.rechenraetsel_available) %}
       <li class="no-action">Noch keine Aktion verfügbar</li>
       {% endif %}
@@ -40,4 +46,6 @@
   </li>
   {% endfor %}
 </ul>
+
+<p><a href="{{ url_for('unit.start_fehlerpfad', area_id=area.id) }}">Fehlerpfad starten</a></p>
 {% endblock %}

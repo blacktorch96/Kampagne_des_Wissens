@@ -37,13 +37,23 @@ in dieser Umgebung verfügbar, daher kein Screenshot). Beim Testen einen
 echten Bug gefunden und behoben: die Weltkarte übergab an area_unlocked()
 den Schleifenzähler statt area["order_index"] (siehe lessons.md).
 `uv run pytest` läuft grün (170 Tests).
-Nächster Schritt: P6 – Einheiten-UI (views_unit.py, Templates für Encounter/
-Kartenrast/Rechenrätsel/Fehlerpfad, Session-Zustand in unit_sessions).
+P6 abgeschlossen: Einheiten-UI steht komplett (Encounter, Kartenrast,
+Rechenrätsel, Fehlerpfad spielbar über echte Flask-Routen). Workflow-
+Zustand (welche Fragen/Karten, Fortschritt) lebt in Flasks signierter
+Session-Cookie; Historie und Endergebnis landen in unit_sessions/answers.
+Alle vier Einheitentypen sind per curl UND pytest end-to-end gegen eine
+spielbare Test-Fixture verifiziert (docs/konzept-Beispieldatei hat zu
+wenige Fragen pro Raum, um Encounter real zu spielen - ROOM_MC_MIN=3).
+`uv run pytest` läuft grün (181 Tests).
+Nächster Schritt: P7 – Bosskampf und Gebietsabschluss (Boss-UI,
+Freischaltprüfung mit Begründung, Sichern bei 8/10, Befestigen/Meistern).
 
 Zusätzlich (außerhalb der P-Reihenfolge, auf Nutzerwunsch): Root-Entry-Points
 `wissensmark.py` (uv run wissensmark.py [import DATEI.md]) und `wsgi.py`
 (für `uv run flask import DATEI.md`) angelegt. Beide entfernen ihr eigenes
 Verzeichnis aus sys.path, sonst verdeckt die gleichnamige Datei das
-installierte wissensmark-Package (siehe lessons.md). Datenbank wird jetzt
-bei jedem App-Start automatisch angelegt (db/bootstrap.py::ensure_database,
+installierte wissensmark-Package (siehe lessons.md - Vorsicht: derselbe
+Effekt tritt auch bei `uv run python -c "..."` aus dem Projekt-Root auf,
+wenn dabei `wissensmark.*` importiert wird). Datenbank wird jetzt bei
+jedem App-Start automatisch angelegt (db/bootstrap.py::ensure_database,
 in create_app() verdrahtet).

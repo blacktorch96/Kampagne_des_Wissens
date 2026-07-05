@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Ergebnis – Wissensmark{% endblock %}
+{% block content %}
+<h1>Ergebnis: {{ result.category }}</h1>
+<p>{{ result.score_correct }} von {{ result.score_total }}</p>
+
+<h2>Wirkung</h2>
+<ul class="value-list-plain">
+  <li>Stabilität: {{ result.stability_before }}/5 &rarr; {{ result.stability_after }}/5</li>
+  <li>Gegnerdruck: {{ result.pressure_before }}/3 &rarr; {{ result.pressure_after }}/3</li>
+  {% if result.room_completed %}<li>Raum abgeschlossen.</li>{% endif %}
+</ul>
+
+<h2>Empfohlene nächste Aktion</h2>
+<p class="status-label">{{ recommendation.unit_type }}</p>
+<p>{{ recommendation.reason }}</p>
+
+<a class="back-link" href="{{ url_for('map.world_map') }}">&larr; Zurück zur Weltkarte</a>
+{% endblock %}

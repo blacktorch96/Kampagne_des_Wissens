@@ -9,9 +9,109 @@ import pytest
 from wissensmark.clock import FixedClock
 from wissensmark.db.schema import create_schema
 from wissensmark.importer.pipeline import import_file
+from wissensmark.importer.pipeline_build import build_plan
+from wissensmark.importer.pipeline_apply import apply_plan
 from wissensmark.web import create_app
 
 EXAMPLE_PATH = Path(__file__).resolve().parents[2] / "docs" / "konzept" / "05_beispiel_markdown_import.md"
+
+PLAYABLE_MARKDOWN = """# Testmodul
+
+## Testgebiet
+
+```game
+type: area
+name: Testgebiet
+boss: Testboss
+```
+
+### Testraum
+
+```game
+type: room
+name: Testraum
+encounter: Testgegner
+preferred_unit: encounter
+```
+
+```question
+type: multiple_choice
+id: q1
+status: active
+question: Frage 1?
+options:
+  A: Falsch1
+  B: Richtig1
+answer: B
+```
+
+```question
+type: multiple_choice
+id: q2
+status: active
+question: Frage 2?
+options:
+  A: Richtig2
+  B: Falsch2
+answer: A
+```
+
+```question
+type: multiple_choice
+id: q3
+status: active
+question: Frage 3?
+options:
+  A: Falsch3
+  B: Richtig3
+answer: B
+```
+
+```card
+id: c1
+status: active
+front: Karte1 vorne
+back: Karte1 hinten
+```
+
+```card
+id: c2
+status: active
+front: Karte2 vorne
+back: Karte2 hinten
+```
+
+```card
+id: c3
+status: active
+front: Karte3 vorne
+back: Karte3 hinten
+```
+
+```card
+id: c4
+status: active
+front: Karte4 vorne
+back: Karte4 hinten
+```
+
+```card
+id: c5
+status: active
+front: Karte5 vorne
+back: Karte5 hinten
+```
+
+```question
+type: calculation
+id: calc1
+status: active
+question: Wie hoch ist der Wert?
+answer: 25
+unit: %
+tolerance: 0.5
+```
+"""
 
 
 @pytest.fixture
@@ -36,3 +136,28 @@ def app_with_example(tmp_path):
 def client(app_with_example):
     """Liefert einen Flask-Test-Client für die App mit importierter Beispieldatei."""
     return app_with_example.test_client()
+
+
+@pytest.fixture
+def app_with_playable_content(tmp_path):
+    """Flask-App mit einer temporären DB, in die genug Fragen/Karten für echtes Spielen importiert wurden."""
+    db_path = tmp_path / "playable.sqlite"
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    create_schema(connection)
+
+    clock = FixedClock(datetime(2026, 1, 1))
+    plan = build_plan(connection, PLAYABLE_MARKDOWN, source_file="playable.md")
+    apply_plan(connection, plan, clock)
+    connection.close()
+
+    app = create_app(clock=clock, db_path=db_path)
+    app.config["TESTING"] = True
+    return app
+
+
+@pytest.fixture
+def play_client(app_with_playable_content):
+    """Liefert einen Flask-Test-Client für die App mit spielbarem Inhalt."""
+    return app_with_playable_content.test_client()

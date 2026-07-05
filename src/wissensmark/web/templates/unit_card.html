@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Kartenrast {{ index }} von {{ total }} – Wissensmark{% endblock %}
+{% block content %}
+<p class="step-progress">Karte {{ index }} von {{ total }}</p>
+
+<h1>{{ card.front }}</h1>
+
+{% if not revealed %}
+<a class="button-link" href="{{ url_for('unit.reveal') }}">Rückseite anzeigen</a>
+{% else %}
+<p class="card-back">{{ card.back }}</p>
+<form method="post" action="{{ url_for('unit.answer') }}">
+  <button type="submit" name="self_rating" value="gewusst">Gewusst</button>
+  <button type="submit" name="self_rating" value="unsicher">Unsicher</button>
+  <button type="submit" name="self_rating" value="nicht_gewusst">Nicht gewusst</button>
+</form>
+{% endif %}
+{% endblock %}

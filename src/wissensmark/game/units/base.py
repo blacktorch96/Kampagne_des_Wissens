@@ -7,6 +7,12 @@ from typing import Literal
 
 ResultCategory = Literal["triumph", "erfolg", "rueckschlag", "zurueckgedraengt"]
 
+# "Raum abschließen" (01_spielmechaniken.md) zählt schon ab Erfolg, nicht erst
+# ab Triumph (Beispiel dort: "Encounter 2/3 richtig" = Erfolg = Raum
+# abgeschlossen). Dieselbe Schwelle wird für last_success_at verwendet
+# ("erfolgreiche Aktion setzt last_success_at auf heute").
+SUCCESS_CATEGORIES = {"triumph", "erfolg"}
+
 
 @dataclass
 class UnitOutcome:

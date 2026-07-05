@@ -149,3 +149,55 @@ h1, h2, h3 {
 .room-actions .no-action {
   font-style: italic;
 }
+
+.step-progress {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+.feedback {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.feedback-richtig {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.feedback-falsch {
+  border: 1px solid var(--unstable);
+  color: var(--unstable);
+}
+
+.options {
+  list-style: none;
+  padding: 0;
+}
+
+.options li {
+  padding: 0.4rem 0;
+}
+
+.button-link {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.card-back {
+  padding: 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.value-list-plain {
+  padding-left: 1.2rem;
+}

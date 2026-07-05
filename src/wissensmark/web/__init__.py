@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import click
@@ -10,6 +11,8 @@ from flask import Flask
 from wissensmark.clock import Clock, SystemClock
 from wissensmark.config import DB_PATH as DEFAULT_DB_PATH
 from wissensmark.db.bootstrap import ensure_database
+
+_DEV_SECRET_KEY = "dev-only-single-user-local-tool"
 
 
 def create_app(clock: Clock | None = None, db_path: Path | None = None) -> Flask:
@@ -25,12 +28,15 @@ def create_app(clock: Clock | None = None, db_path: Path | None = None) -> Flask
 
     app.config["CLOCK"] = clock or SystemClock()
     app.config["DB_PATH"] = resolved_db_path
+    app.secret_key = os.environ.get("WISSENSMARK_SECRET_KEY", _DEV_SECRET_KEY)
 
     from wissensmark.web.views_area import bp as area_bp
     from wissensmark.web.views_map import bp as map_bp
+    from wissensmark.web.views_unit import bp as unit_bp
 
     app.register_blueprint(map_bp)
     app.register_blueprint(area_bp)
+    app.register_blueprint(unit_bp)
     _register_cli(app)
 
     return app

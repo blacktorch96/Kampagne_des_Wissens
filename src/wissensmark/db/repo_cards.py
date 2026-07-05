@@ -33,6 +33,23 @@ def get_cards_by_room(connection: sqlite3.Connection, room_id: int) -> list[sqli
     return cursor.fetchall()
 
 
+def get_cards_by_area(connection: sqlite3.Connection, area_id: int) -> list[sqlite3.Row]:
+    """Liefert alle nicht archivierten Karten eines Gebiets, über alle Räume hinweg (Fallback-Pool)."""
+    cursor = connection.execute(
+        """SELECT cards.* FROM cards
+           JOIN rooms ON rooms.id = cards.room_id
+           WHERE rooms.area_id = ? AND cards.status != 'archived'""",
+        (area_id,),
+    )
+    return cursor.fetchall()
+
+
+def get_card_by_id(connection: sqlite3.Connection, card_id: int) -> sqlite3.Row | None:
+    """Liefert eine einzelne Karte über ihre ID."""
+    cursor = connection.execute("SELECT * FROM cards WHERE id = ?", (card_id,))
+    return cursor.fetchone()
+
+
 def insert_card(connection: sqlite3.Connection, *, room_id: int, fields: dict, now: str) -> int:
     """Legt eine neue Karte an, gibt die Karten-ID zurück."""
     cursor = connection.execute(

@@ -26,6 +26,30 @@ def get_area_by_position(
     return cursor.fetchone()
 
 
+def get_area_by_id(connection: sqlite3.Connection, area_id: int) -> sqlite3.Row | None:
+    """Liefert ein einzelnes, nicht archiviertes Gebiet über seine ID."""
+    cursor = connection.execute("SELECT * FROM areas WHERE id = ? AND is_archived = 0", (area_id,))
+    return cursor.fetchone()
+
+
+def update_area_progress(
+    connection: sqlite3.Connection,
+    *,
+    area_id: int,
+    base_stability: int,
+    active_pressure: int,
+    last_success_at: str | None,
+    main_status: str,
+) -> None:
+    """Schreibt das Ergebnis einer Lerneinheit in Stabilität/Druck/Zeitstempel/Status eines Gebiets."""
+    connection.execute(
+        """UPDATE areas SET base_stability = ?, active_pressure = ?, last_success_at = COALESCE(?, last_success_at),
+             main_status = ?
+           WHERE id = ?""",
+        (base_stability, active_pressure, last_success_at, main_status, area_id),
+    )
+
+
 def upsert_area(
     connection: sqlite3.Connection,
     *,

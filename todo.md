@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 bis P5 abgeschlossen.** P6 (Einheiten-UI) ist der nächste Schritt.
+Stand: **P0 bis P6 abgeschlossen.** P7 (Bosskampf und Gebietsabschluss) ist der nächste Schritt.
 
 ---
 
@@ -96,13 +96,15 @@ Stand: **P0 bis P5 abgeschlossen.** P6 (Einheiten-UI) ist der nächste Schritt.
 - [x] **DoD:** gesperrte Gebiete als verschlossen erkennbar (Test deckt echten Freischalt-Fall ab; dabei einen echten Bug gefunden und behoben: `area_unlocked()` bekam versehentlich den Schleifenzähler statt `order_index`, siehe lessons.md)
 - [x] Manuelle Prüfung: echter Flask-Dev-Server gestartet, Weltkarte/Gebietsansicht/404/CSS per curl verifiziert. Kein Browser-Screenshot möglich (kein chromium-cli/Playwright in dieser Umgebung installiert)
 
-## P6 – Einheiten-UI
+## P6 – Einheiten-UI ✅
 
-- [ ] `web/views_unit.py`
-- [ ] Templates: Encounter, Kartenrast, Rechenrätsel, Fehlerpfad
-- [ ] Ablauf: Einstiegstext → Aufgaben → direktes Feedback → Ergebnisseite (Kategorie, Wirkung, Folgeempfehlung)
-- [ ] Session-Zustand serverseitig in `unit_sessions`
-- [ ] **DoD:** kompletter Durchstich – Encounter spielen, Stabilität/Druck ändern sich sichtbar, Raum abgeschlossen, Empfehlung erscheint
+- [x] `web/views_unit.py` (Aggregator) + `views_unit_start.py`/`views_unit_step.py`/`views_unit_result.py` (Aufteilung wegen 150-Zeilen-Grenze, wie schon bei P2/P3 antizipiert) + `unit_blueprint.py`/`unit_session.py`/`unit_selection.py`/`unit_apply.py`/`unit_evaluate.py`
+- [x] Templates: `unit_question.html` (Encounter + Rechenrätsel + Fehlerpfad, ein Template für MC/Rechenaufgabe), `unit_card.html` (Kartenrast), `unit_result.html` (gemeinsame Ergebnisseite); Links dafür in `area.html` ergänzt
+- [x] Ablauf: Start (Raum/Gebiet) → Schritt (Frage/Karte, direktes Feedback) → Ergebnis (Kategorie, Wirkung, Folgeempfehlung)
+- [x] Session-Zustand: laufender Durchlauf (welche Fragen/Karten, Fortschritt) in Flasks signierter Session-Cookie; Historie/Endergebnis in `unit_sessions`/`answers` (siehe lessons.md zur Aufteilung)
+- [x] `db/repo_progress.py` (Sessions/Antworten), `db/repo_error_history.py` (Fehlerpfad-Query), Erweiterungen an `repo_areas.py`/`repo_rooms.py`/`repo_questions.py`/`repo_cards.py` für Fortschritts-Updates und Einzelabruf
+- [x] `game/units/base.py` um `SUCCESS_CATEGORIES = {"triumph", "erfolg"}` ergänzt (bestimmt Raumabschluss und `last_success_at`-Update)
+- [x] **DoD:** kompletter Durchstich – Encounter spielen, Stabilität/Druck ändern sich sichtbar, Raum abgeschlossen, Empfehlung erscheint (manuell per curl UND als pytest verifiziert; zusätzlich Kartenrast/Rechenrätsel/Fehlerpfad End-to-End getestet, auch wenn nur Encounter explizit gefordert war)
 
 ## P7 – Bosskampf und Gebietsabschluss
 

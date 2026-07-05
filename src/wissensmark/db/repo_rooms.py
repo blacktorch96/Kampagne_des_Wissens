@@ -59,3 +59,14 @@ def count_completed_rooms_for_area(connection: sqlite3.Connection, area_id: int)
         (area_id,),
     )
     return cursor.fetchone()[0]
+
+
+def get_room_by_id(connection: sqlite3.Connection, room_id: int) -> sqlite3.Row | None:
+    """Liefert einen einzelnen, nicht archivierten Raum über seine ID."""
+    cursor = connection.execute("SELECT * FROM rooms WHERE id = ? AND is_archived = 0", (room_id,))
+    return cursor.fetchone()
+
+
+def mark_room_completed(connection: sqlite3.Connection, room_id: int) -> None:
+    """Markiert einen Raum als abgeschlossen (bleibt es dauerhaft, siehe 01_spielmechaniken.md)."""
+    connection.execute("UPDATE rooms SET is_completed = 1 WHERE id = ?", (room_id,))

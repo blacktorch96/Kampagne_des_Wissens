@@ -100,3 +100,18 @@ def count_active_questions_for_area(connection: sqlite3.Connection, area_id: int
         (area_id,),
     )
     return cursor.fetchone()[0]
+
+
+def get_active_questions_by_type(connection: sqlite3.Connection, room_id: int, qtype: str) -> list[sqlite3.Row]:
+    """Liefert aktive Fragen eines Raums, gefiltert nach Typ (multiple_choice/calculation)."""
+    cursor = connection.execute(
+        "SELECT * FROM questions WHERE room_id = ? AND status = 'active' AND qtype = ?",
+        (room_id, qtype),
+    )
+    return cursor.fetchall()
+
+
+def get_question_by_id(connection: sqlite3.Connection, question_id: int) -> sqlite3.Row | None:
+    """Liefert eine einzelne Frage über ihre ID."""
+    cursor = connection.execute("SELECT * FROM questions WHERE id = ?", (question_id,))
+    return cursor.fetchone()

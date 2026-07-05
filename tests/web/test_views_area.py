@@ -22,7 +22,7 @@ def test_area_detail_shows_second_area(client):
     assert "Hallen der Kennzahlen" in body
     assert "Kammer der Rendite" in body
     assert "Renditewyrm" in body
-    assert "Rechenrätsel verfügbar" in body
+    assert "Rechenrätsel starten" in body
 
 
 def test_area_detail_returns_404_for_unknown_id(client):
