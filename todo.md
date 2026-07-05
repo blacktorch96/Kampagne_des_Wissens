@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 bis P3 abgeschlossen.** P4 (Lerneinheiten-Engine) ist der nächste Schritt.
+Stand: **P0 bis P4 abgeschlossen.** P5 (Flask-Grundgerüst, Weltkarte, Gebietsansicht) ist der nächste Schritt.
 
 ---
 
@@ -68,22 +68,22 @@ Stand: **P0 bis P3 abgeschlossen.** P4 (Lerneinheiten-Engine) ist der nächste S
 - [x] **DoD:** alle Szenarien grün (49 neue Tests, 108 gesamt)
 - [x] **DoD:** kein Engine-Modul importiert Flask oder sqlite3
 
-## P4 – Lerneinheiten-Engine
+## P4 – Lerneinheiten-Engine ✅
 
-- [ ] `game/grading.py` (MC-Prüfung; Zahlenparser mit dt./engl. Dezimaltrennzeichen, optionaler Einheit, Toleranz)
-- [ ] `game/selection.py` (Fragenrotation, Fehlerhistorie, Kartenauswahl mit Gebiets-Fallback bei < 5 Karten)
-- [ ] `game/units/base.py` (Ergebniskategorien, gemeinsamer Ablauf)
-- [ ] `game/units/encounter.py`
-- [ ] `game/units/kartenrast.py`
-- [ ] `game/units/rechenraetsel.py`
-- [ ] `game/units/fehlerpfad.py`
-- [ ] `game/units/bosskampf.py` (Mix-Logik, Fallbacks, 8/10-Regel)
-- [ ] `game/recommender.py` (nächste Aktion, Rückkehrer-Quest-Erkennung)
-- [ ] Zahlenparser-Tests: `25`, `25 %`, `25,0`, `24,5`, `25.5`
-- [ ] Boss-Mix-Tests: keine Fehler / 1 Fehler / keine Rechenaufgaben
-- [ ] **DoD:** Ergebniskategorien aller fünf Einheiten entsprechen exakt `07_lerneinheiten.md`
-- [ ] **DoD:** Boss-Mix-Tests grün
-- [ ] **DoD:** Zahlenparser-Tests grün
+- [x] `game/grading.py` (MC-Prüfung; Zahlenparser mit dt./engl. Dezimaltrennzeichen, optionaler Einheit, Toleranz)
+- [x] `game/selection.py` (Fragenrotation, Fehlerhistorie, Kartenauswahl mit Gebiets-Fallback bei < 5 Karten)
+- [x] `game/units/base.py` (UnitOutcome/ResultCategory, inkl. `pressure_absolute` für den Boss-Sonderfall)
+- [x] `game/units/encounter.py`
+- [x] `game/units/kartenrast.py`
+- [x] `game/units/rechenraetsel.py`
+- [x] `game/units/fehlerpfad.py`
+- [x] `game/units/bosskampf.py` (Mix-Logik nach `rules_config.py`: bis zu 3 Fehlerfragen, bis zu 2 Rechenaufgaben, Rest MC — **weicht bewusst von der 70/20/10-Prozentangabe in 07_lerneinheiten.md ab**, Umsetzungsplan ist bei Widersprüchen verbindlich, siehe lessons.md; 8/10-Bewertungsregel als prozentualer Schwellenwert)
+- [x] `game/recommender.py` (nächste Aktion nach exakter Prioritätsreihenfolge aus 07_lerneinheiten.md, Rückkehrer-Quest-Erkennung)
+- [x] Zahlenparser-Tests: `25`, `25 %`, `25,0`, `24,5`, `25.5`
+- [x] Boss-Mix-Tests: keine Fehler / 1 Fehler / keine Rechenaufgaben (plus Auffüll-Randfall und Dedup-Test)
+- [x] **DoD:** Ergebniskategorien aller fünf Einheiten entsprechen exakt `07_lerneinheiten.md`
+- [x] **DoD:** Boss-Mix-Tests grün
+- [x] **DoD:** Zahlenparser-Tests grün (56 neue Tests, 164 gesamt)
 
 ## P5 – Flask-Grundgerüst, Weltkarte, Gebietsansicht
 

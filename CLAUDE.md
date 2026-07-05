@@ -29,12 +29,12 @@ Beschlussfassung 2.0 bzw. der Umsetzungsplan.
   in lessons.md
 
 ## Aktueller Stand
-P0 bis P3 abgeschlossen. P3: Engine-Kern steht (game/stability.py,
-pressure.py, unlocking.py, area_status.py) — reine Funktionen, Clock nur
-als Parameter, kein DB-/Flask-Zugriff (verifiziert). Die im Umsetzungsplan
-referenzierte "Beschlussfassung 2.0 Abschnitt 1"-Szenariotabelle existiert
-nicht als eigene Datei im Repo; die 7 boss_unlocked-Testfälle wurden daher
-direkt aus der Formel in Umsetzungsplan Abschnitt 5 abgeleitet (siehe
-lessons.md). `uv run pytest` läuft grün (108 Tests).
-Nächster Schritt: P4 – Lerneinheiten-Engine (game/selection.py, grading.py,
-game/units/*, recommender.py).
+P0 bis P4 abgeschlossen. P4: Lerneinheiten-Engine steht (game/grading.py,
+selection.py, units/{base,encounter,kartenrast,rechenraetsel,fehlerpfad,
+bosskampf}.py, recommender.py). Wichtige Abweichung: Der Bosskampf-Fragenmix
+folgt rules_config.py (bis zu 3 Fehlerfragen, bis zu 2 Rechenaufgaben, Rest
+MC), nicht der älteren 70/20/10-Prozentangabe mit Kartenanteil aus
+07_lerneinheiten.md — der Umsetzungsplan ist bei Widersprüchen verbindlich
+(siehe lessons.md). `uv run pytest` läuft grün (164 Tests).
+Nächster Schritt: P5 – Flask-Grundgerüst, Weltkarte, Gebietsansicht
+(web/__init__.py App-Factory, views_map.py, views_area.py, Templates).
