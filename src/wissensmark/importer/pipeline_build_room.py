@@ -17,8 +17,8 @@ from wissensmark.importer.validator import validate_card, validate_question, val
 
 def build_room_plan(
     ctx: BuildContext, room_node: RoomNode, room_index: int, area_id: int | None, area_path: str
-) -> tuple[PlannedRoom, int]:
-    """Matcht einen Raum über seine Position, baut Fragen/Karten und liefert (Plan, aktive Fragen)."""
+) -> tuple[PlannedRoom, int, int]:
+    """Matcht einen Raum über seine Position, baut Fragen/Karten, liefert (Plan, aktive, Entwurfs-Fragen)."""
     position_path = f"{area_path}/{room_index}"
     result = extract_blocks(room_node.body_lines)
     game_fields = result.game_block.fields if result.game_block else {}
@@ -57,20 +57,21 @@ def build_room_plan(
         game_fields={"game_name": game_name, "encounter_name": encounter_name, "preferred_unit": preferred_unit},
     )
 
-    active_mc_count, active_total_count = _fill_questions(ctx, room_plan, result.questions, existing_id)
+    counts = _fill_questions(ctx, room_plan, result.questions, existing_id)
     _fill_cards(ctx, room_plan, result.cards, existing_id)
 
-    warning = validate_room_mc_pool(active_mc_count, room_node.title, position_path)
+    warning = validate_room_mc_pool(
+        counts["active_mc"], room_node.title, position_path, draft_mc_count=counts["draft_mc"]
+    )
     if warning:
         ctx.warnings.append(warning)
 
-    return room_plan, active_total_count
+    return room_plan, counts["active_total"], counts["draft_total"]
 
 
-def _fill_questions(ctx: BuildContext, room_plan: PlannedRoom, questions: list, room_id: int | None) -> tuple[int, int]:
-    """Baut alle Fragen-Pläne eines Raums, archiviert verschwundene Fragen, zählt aktive Fragen."""
-    active_mc_count = 0
-    active_total_count = 0
+def _fill_questions(ctx: BuildContext, room_plan: PlannedRoom, questions: list, room_id: int | None) -> dict[str, int]:
+    """Baut alle Fragen-Pläne eines Raums, archiviert verschwundene, zählt aktive und Entwurfs-Fragen."""
+    counts = {"active_mc": 0, "active_total": 0, "draft_mc": 0, "draft_total": 0}
     kept_ids: set[int] = set()
 
     for index, question in enumerate(questions, start=1):
@@ -80,16 +81,18 @@ def _fill_questions(ctx: BuildContext, room_plan: PlannedRoom, questions: list, 
         room_plan.questions.append(planned)
         if planned.existing_id is not None:
             kept_ids.add(planned.existing_id)
-        if planned.fields["status"] == "active":
-            active_total_count += 1
+        status = planned.fields["status"]
+        if status in ("active", "draft"):
+            prefix = "active" if status == "active" else "draft"
+            counts[f"{prefix}_total"] += 1
             if planned.fields["qtype"] == "multiple_choice":
-                active_mc_count += 1
+                counts[f"{prefix}_mc"] += 1
 
     if room_id is not None:
         existing_questions = get_questions_by_room(ctx.connection, room_id)
         ctx.archived_question_ids.extend(row["id"] for row in existing_questions if row["id"] not in kept_ids)
 
-    return active_mc_count, active_total_count
+    return counts
 
 
 def _fill_cards(ctx: BuildContext, room_plan: PlannedRoom, cards: list, room_id: int | None) -> None:

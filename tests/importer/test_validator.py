@@ -100,3 +100,25 @@ def test_pool_warnings_point_to_the_generation_prompt_template():
     """P9: Poolgrößen-Warnungen nennen die Prompt-Vorlage zur Fragengenerierung als nächsten Schritt."""
     assert "docs/prompts/fragengenerierung.md" in validate_room_mc_pool(2, "Testraum", "1/1").message
     assert "docs/prompts/fragengenerierung.md" in validate_area_boss_pool(4, "Testgebiet", "1").message
+
+
+def test_room_with_enough_drafts_gets_review_hint_instead_of_generation_warning():
+    """Reichen die Entwürfe für einen Encounter, ist Freigabe der nächste Schritt, nicht Generieren."""
+    result = validate_room_mc_pool(0, "Testraum", "1/1", draft_mc_count=5)
+    assert result.level == "info"
+    assert "/review" in result.message
+    assert "fragengenerierung" not in result.message
+
+
+def test_room_with_too_few_drafts_still_warns_about_generation():
+    """Reichen aktive und Entwurfs-Fragen zusammen nicht, bleibt es bei der Generierungs-Warnung."""
+    result = validate_room_mc_pool(0, "Testraum", "1/1", draft_mc_count=2)
+    assert result.level == "warning"
+    assert "fragengenerierung" in result.message
+
+
+def test_area_with_enough_drafts_gets_review_hint():
+    """Auch die Boss-Pool-Warnung verweist bei genügend Entwürfen auf die Freigabe statt auf Generierung."""
+    result = validate_area_boss_pool(0, "Testgebiet", "1", draft_pool_count=12)
+    assert result.level == "info"
+    assert "/review" in result.message

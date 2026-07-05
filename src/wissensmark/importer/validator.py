@@ -40,10 +40,26 @@ def validate_card(card: CardBlock, position_path: str) -> list[ImportWarning]:
 
 
 _GENERATION_HINT = "Vorlage zur Fragengenerierung: docs/prompts/fragengenerierung.md."
+_REVIEW_HINT = "Freigabe in der Review-Ansicht (/review) oder per status: active im Markdown."
 
 
-def validate_room_mc_pool(active_mc_count: int, room_title: str, position_path: str) -> ImportWarning | None:
-    """Warnt, wenn ein Raum zu wenige aktive Multiple-Choice-Fragen für einen Encounter hat."""
+def validate_room_mc_pool(
+    active_mc_count: int, room_title: str, position_path: str, draft_mc_count: int = 0
+) -> ImportWarning | None:
+    """Warnt, wenn ein Raum zu wenige MC-Fragen für einen Encounter hat.
+
+    Reichen die aktiven Fragen nicht, liegen aber genug Entwürfe vor, ist die
+    Freigabe der nächste Schritt - nicht das Generieren weiterer Fragen.
+    """
+    if active_mc_count >= ROOM_MC_RECOMMENDED:
+        return None
+    if active_mc_count < ROOM_MC_MIN and active_mc_count + draft_mc_count >= ROOM_MC_MIN:
+        return ImportWarning(
+            "info",
+            f"Raum '{room_title}': {draft_mc_count} MC-Fragen im Entwurf, {active_mc_count} aktiv - "
+            f"Encounter verfügbar, sobald mindestens {ROOM_MC_MIN} freigegeben sind. {_REVIEW_HINT}",
+            position_path,
+        )
     if active_mc_count < ROOM_MC_MIN:
         return ImportWarning(
             "warning",
@@ -51,18 +67,27 @@ def validate_room_mc_pool(active_mc_count: int, room_title: str, position_path: 
             f"(< {ROOM_MC_MIN}) - Encounter nicht verfügbar. {_GENERATION_HINT}",
             position_path,
         )
-    if active_mc_count < ROOM_MC_RECOMMENDED:
+    return ImportWarning(
+        "warning",
+        f"Raum '{room_title}': {active_mc_count} aktive MC-Fragen "
+        f"(empfohlen: {ROOM_MC_RECOMMENDED}). {_GENERATION_HINT}",
+        position_path,
+    )
+
+
+def validate_area_boss_pool(
+    active_pool_count: int, area_title: str, position_path: str, draft_pool_count: int = 0
+) -> ImportWarning | None:
+    """Warnt, wenn ein Gebiet zu wenige Fragen für einen Bosskampf-Pool hat (analog zum Raum-Pool)."""
+    if active_pool_count >= AREA_BOSS_POOL_RECOMMENDED:
+        return None
+    if active_pool_count < AREA_BOSS_POOL_MIN and active_pool_count + draft_pool_count >= AREA_BOSS_POOL_MIN:
         return ImportWarning(
-            "warning",
-            f"Raum '{room_title}': {active_mc_count} aktive MC-Fragen "
-            f"(empfohlen: {ROOM_MC_RECOMMENDED}). {_GENERATION_HINT}",
+            "info",
+            f"Gebiet '{area_title}': {draft_pool_count} Fragen im Entwurf, {active_pool_count} aktiv - "
+            f"Boss freischaltbar, sobald mindestens {AREA_BOSS_POOL_MIN} freigegeben sind. {_REVIEW_HINT}",
             position_path,
         )
-    return None
-
-
-def validate_area_boss_pool(active_pool_count: int, area_title: str, position_path: str) -> ImportWarning | None:
-    """Warnt, wenn ein Gebiet zu wenige aktive Fragen für einen Bosskampf-Pool hat."""
     if active_pool_count < AREA_BOSS_POOL_MIN:
         return ImportWarning(
             "warning",
@@ -70,11 +95,9 @@ def validate_area_boss_pool(active_pool_count: int, area_title: str, position_pa
             f"(< {AREA_BOSS_POOL_MIN}) - Boss nicht freischaltbar. {_GENERATION_HINT}",
             position_path,
         )
-    if active_pool_count < AREA_BOSS_POOL_RECOMMENDED:
-        return ImportWarning(
-            "warning",
-            f"Gebiet '{area_title}': {active_pool_count} aktive Fragen "
-            f"(empfohlen: {AREA_BOSS_POOL_RECOMMENDED}). {_GENERATION_HINT}",
-            position_path,
-        )
-    return None
+    return ImportWarning(
+        "warning",
+        f"Gebiet '{area_title}': {active_pool_count} aktive Fragen "
+        f"(empfohlen: {AREA_BOSS_POOL_RECOMMENDED}). {_GENERATION_HINT}",
+        position_path,
+    )
