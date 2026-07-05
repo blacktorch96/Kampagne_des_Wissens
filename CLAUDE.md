@@ -29,12 +29,13 @@ Beschlussfassung 2.0 bzw. der Umsetzungsplan.
   in lessons.md
 
 ## Aktueller Stand
-P0 bis P4 abgeschlossen. P4: Lerneinheiten-Engine steht (game/grading.py,
-selection.py, units/{base,encounter,kartenrast,rechenraetsel,fehlerpfad,
-bosskampf}.py, recommender.py). Wichtige Abweichung: Der Bosskampf-Fragenmix
-folgt rules_config.py (bis zu 3 Fehlerfragen, bis zu 2 Rechenaufgaben, Rest
-MC), nicht der älteren 70/20/10-Prozentangabe mit Kartenanteil aus
-07_lerneinheiten.md — der Umsetzungsplan ist bei Widersprüchen verbindlich
-(siehe lessons.md). `uv run pytest` läuft grün (164 Tests).
-Nächster Schritt: P5 – Flask-Grundgerüst, Weltkarte, Gebietsansicht
-(web/__init__.py App-Factory, views_map.py, views_area.py, Templates).
+P0 bis P5 abgeschlossen. P5: Flask-Grundgerüst steht (web/__init__.py
+App-Factory mit injizierbarer Clock/DB-Pfad, views_map.py, views_area.py,
+area_state.py, Templates + style.css im schlichten Dark-Academy-Stil).
+Manuell mit echtem Flask-Dev-Server + curl verifiziert (kein Browser-Tool
+in dieser Umgebung verfügbar, daher kein Screenshot). Beim Testen einen
+echten Bug gefunden und behoben: die Weltkarte übergab an area_unlocked()
+den Schleifenzähler statt area["order_index"] (siehe lessons.md).
+`uv run pytest` läuft grün (170 Tests).
+Nächster Schritt: P6 – Einheiten-UI (views_unit.py, Templates für Encounter/
+Kartenrast/Rechenrätsel/Fehlerpfad, Session-Zustand in unit_sessions).

@@ -89,3 +89,14 @@ def update_question(connection: sqlite3.Connection, *, question_id: int, room_id
             question_id,
         ),
     )
+
+
+def count_active_questions_for_area(connection: sqlite3.Connection, area_id: int) -> int:
+    """Zählt aktive Fragen (MC + Rechenaufgaben) über alle Räume eines Gebiets (Boss-Pool)."""
+    cursor = connection.execute(
+        """SELECT COUNT(*) FROM questions
+           JOIN rooms ON rooms.id = questions.room_id
+           WHERE rooms.area_id = ? AND questions.status = 'active'""",
+        (area_id,),
+    )
+    return cursor.fetchone()[0]

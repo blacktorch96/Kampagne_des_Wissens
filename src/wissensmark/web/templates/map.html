@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Weltkarte – Wissensmark{% endblock %}
+{% block content %}
+<h1>Weltkarte</h1>
+
+{% for region in regions %}
+<section class="region">
+  <h2>{{ region.title }}</h2>
+  <div class="area-grid">
+    {% for area in region.areas %}
+      {% if area.unlocked %}
+      <a class="area-card status-{{ area.main_status }}{{ ' unstable' if area.is_unstable else '' }}"
+         href="{{ url_for('area.area_detail', area_id=area.id) }}">
+        <h3>{{ area.game_name }}</h3>
+        <p class="status-label">{{ area.main_status }}</p>
+        <p>Stabilität: {{ area.base_stability }}/5{% if area.effective_stability != area.base_stability %} (aktuell wirksam {{ area.effective_stability }}/5){% endif %}</p>
+        <p>Gegnerdruck: {{ area.display_pressure }}/3{% if area.is_unstable %} – Instabil{% endif %}</p>
+      </a>
+      {% else %}
+      <div class="area-card status-locked">
+        <h3>🔒 Verschlossen</h3>
+        <p class="status-label">Voraussetzungen fehlen</p>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

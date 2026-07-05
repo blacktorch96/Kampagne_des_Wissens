@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 bis P4 abgeschlossen.** P5 (Flask-Grundgerüst, Weltkarte, Gebietsansicht) ist der nächste Schritt.
+Stand: **P0 bis P5 abgeschlossen.** P6 (Einheiten-UI) ist der nächste Schritt.
 
 ---
 
@@ -85,14 +85,16 @@ Stand: **P0 bis P4 abgeschlossen.** P5 (Flask-Grundgerüst, Weltkarte, Gebietsan
 - [x] **DoD:** Boss-Mix-Tests grün
 - [x] **DoD:** Zahlenparser-Tests grün (56 neue Tests, 164 gesamt)
 
-## P5 – Flask-Grundgerüst, Weltkarte, Gebietsansicht
+## P5 – Flask-Grundgerüst, Weltkarte, Gebietsansicht ✅
 
-- [ ] App-Factory (`web/__init__.py`)
-- [ ] `web/views_map.py` (Weltkarte als stilisierte Liste/Grid, Statusdarstellung: Nebel/Banner/Risse)
-- [ ] `web/views_area.py` (Gebietsansicht, Räume, Stabilitätsanzeige inkl. Verfall, Aktionen je Raum-Fallback)
-- [ ] Basistemplates, Dark-Academy-Grundstil (schlicht)
-- [ ] **DoD:** nach Import der Beispieldatei sind Weltkarte und beide Gebiete korrekt dargestellt
-- [ ] **DoD:** gesperrte Gebiete als verschlossen erkennbar
+- [x] App-Factory (`web/__init__.py`, Clock/DB-Pfad injizierbar für Tests)
+- [x] `web/views_map.py` (Weltkarte als stilisierte Liste/Grid, Statusdarstellung inkl. 🔒 für verschlossen)
+- [x] `web/views_area.py` (Gebietsansicht, Räume, Stabilitätsanzeige inkl. Verfall, Aktionen je Raum-Fallback)
+- [x] `web/area_state.py` (gemeinsamer Anzeige-Zustand, nicht im Plan explizit benannt, aber nötig, um Duplikation zwischen Map/Area-View zu vermeiden)
+- [x] Basistemplates (`base.html`, `map.html`, `area.html`) + `static/style.css`, Dark-Academy-Grundstil (schlicht)
+- [x] **DoD:** nach Import der Beispieldatei sind Weltkarte und beide Gebiete korrekt dargestellt (per Flask-Test-Client und echtem Dev-Server + curl verifiziert)
+- [x] **DoD:** gesperrte Gebiete als verschlossen erkennbar (Test deckt echten Freischalt-Fall ab; dabei einen echten Bug gefunden und behoben: `area_unlocked()` bekam versehentlich den Schleifenzähler statt `order_index`, siehe lessons.md)
+- [x] Manuelle Prüfung: echter Flask-Dev-Server gestartet, Weltkarte/Gebietsansicht/404/CSS per curl verifiziert. Kein Browser-Screenshot möglich (kein chromium-cli/Playwright in dieser Umgebung installiert)
 
 ## P6 – Einheiten-UI
 

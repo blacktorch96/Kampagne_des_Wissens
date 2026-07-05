@@ -1,0 +1,151 @@
+/* Wissensmark - Dark-Academy-Grundstil: bewusst schlicht, keine Kartengrafik. */
+
+:root {
+  --bg: #14121a;
+  --bg-panel: #1e1b26;
+  --border: #3a3542;
+  --text: #d9d2c8;
+  --text-muted: #8f8a99;
+  --accent: #b8935a;
+  --locked: #55505c;
+  --unstable: #a6423a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.5;
+}
+
+.site-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.site-title {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1, h2, h3 {
+  color: var(--text);
+  font-weight: normal;
+}
+
+.back-link {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.area-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.area-card {
+  display: block;
+  padding: 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.area-card h3 {
+  margin: 0 0 0.5rem;
+}
+
+.area-card p {
+  margin: 0.2rem 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.status-locked {
+  color: var(--locked);
+  border-style: dashed;
+}
+
+.status-locked h3 {
+  color: var(--locked);
+}
+
+.status-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.unstable {
+  border-color: var(--unstable);
+}
+
+.unstable .status-label {
+  color: var(--unstable);
+}
+
+.value-list {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.25rem 1rem;
+  margin: 1.5rem 0;
+}
+
+.value-list dt {
+  color: var(--text-muted);
+}
+
+.value-list dd {
+  margin: 0;
+}
+
+.room-list {
+  list-style: none;
+  padding: 0;
+}
+
+.room-list li {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.room-list li.completed {
+  border-color: var(--accent);
+}
+
+.encounter-name {
+  color: var(--text-muted);
+}
+
+.room-actions {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.room-actions .no-action {
+  font-style: italic;
+}

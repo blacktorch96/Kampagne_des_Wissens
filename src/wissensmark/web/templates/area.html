@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ area.game_name }} – Wissensmark{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('map.world_map') }}">&larr; Zurück zur Weltkarte</a>
+
+<h1>{{ area.game_name }}</h1>
+<p class="status-label status-{{ area.main_status }}{{ ' unstable' if area.is_unstable else '' }}">
+  {{ area.main_status }}{% if area.is_unstable %} – Instabil{% endif %}
+</p>
+
+<dl class="value-list">
+  <dt>Stabilität</dt>
+  <dd>{{ area.base_stability }}/5{% if area.effective_stability != area.base_stability %}, aktuell wirksam {{ area.effective_stability }}/5{% endif %}</dd>
+  <dt>Aktiver Gegnerdruck</dt>
+  <dd>{{ area.active_pressure }}/3</dd>
+  <dt>Zeitdruck</dt>
+  <dd>{{ area.decay_pressure }}/3</dd>
+  <dt>Sichtbarer Gegnerdruck</dt>
+  <dd>{{ area.display_pressure }}/3</dd>
+  {% if area.boss_name %}
+  <dt>Boss</dt>
+  <dd>{{ area.boss_name }} ({{ "freigeschaltet" if area.boss_unlocked else "gesperrt" }})</dd>
+  {% endif %}
+</dl>
+
+<h2>Räume</h2>
+<ul class="room-list">
+  {% for room in rooms %}
+  <li class="{{ 'completed' if room.is_completed else '' }}">
+    <strong>{{ room.game_name }}</strong>{% if room.is_completed %} ✓{% endif %}
+    {% if room.encounter_name %}<span class="encounter-name"> — Gegner: {{ room.encounter_name }}</span>{% endif %}
+    <ul class="room-actions">
+      {% if room.encounter_available %}<li>Encounter verfügbar</li>{% endif %}
+      {% if room.kartenrast_available %}<li>Kartenrast verfügbar</li>{% endif %}
+      {% if room.rechenraetsel_available %}<li>Rechenrätsel verfügbar</li>{% endif %}
+      {% if not (room.encounter_available or room.kartenrast_available or room.rechenraetsel_available) %}
+      <li class="no-action">Noch keine Aktion verfügbar</li>
+      {% endif %}
+    </ul>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

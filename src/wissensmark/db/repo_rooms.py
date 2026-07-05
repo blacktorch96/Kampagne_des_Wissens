@@ -50,3 +50,12 @@ def upsert_room(
         (title, game_name, encounter_name, preferred_unit, existing_id),
     )
     return existing_id
+
+
+def count_completed_rooms_for_area(connection: sqlite3.Connection, area_id: int) -> int:
+    """Zählt abgeschlossene, nicht archivierte Räume eines Gebiets (für die Boss-Freischaltung)."""
+    cursor = connection.execute(
+        "SELECT COUNT(*) FROM rooms WHERE area_id = ? AND is_archived = 0 AND is_completed = 1",
+        (area_id,),
+    )
+    return cursor.fetchone()[0]
