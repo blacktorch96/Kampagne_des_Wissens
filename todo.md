@@ -2,7 +2,7 @@
 
 Quelle: `tasks/wissensmark_umsetzungsplan_claude_code.md`. Reihenfolge P0–P9 ist verbindlich, spätere Pakete bauen auf früheren auf. Ein Paket gilt erst als erledigt, wenn alle DoD-Punkte abgehakt sind und `uv run pytest` grün läuft.
 
-Stand: **P0 bis P7 abgeschlossen.** P8 (Startseite, Empfehlung, Rückkehrer-Quest) ist der nächste Schritt.
+Stand: **P0 bis P8 abgeschlossen.** MVP damit vollständig; P9 (Fragengenerierung per Claude, Post-MVP) ist der nächste Schritt, falls gewünscht.
 
 ---
 
@@ -119,12 +119,14 @@ Stand: **P0 bis P7 abgeschlossen.** P8 (Startseite, Empfehlung, Rückkehrer-Ques
 - [x] **DoD:** Gebiet vollständig von „entdeckt” bis „gesichert” spielbar (`tests/web/test_views_boss.py`, per pytest UND curl gegen echten Dev-Server mit der Konzept-Beispieldatei verifiziert)
 - [x] **DoD-Abweichung dokumentiert:** Die im Umsetzungsplan als P7-DoD-Beispiel genannte Zahl „Scheitern mit 6/10” widerspricht der eigenen, bereits in P4 getesteten Boss-Ergebnistabelle (6/10 = 60 % fällt in die 60–79-%-Stufe „Rückschlag”, nicht „Zurückgedrängt”); getestet wurde stattdessen die tatsächlich korrekte Schwelle < 60 % (siehe lessons.md)
 
-## P8 – Startseite, Empfehlung, Rückkehrer-Quest
+## P8 – Startseite, Empfehlung, Rückkehrer-Quest ✅
 
-- [ ] Startseite nach `04_ui_und_optik.md` (Begrüßung, aktuelles Ziel, empfohlene Aktion mit Grund, Weltstatus)
-- [ ] Rückkehrer-Quest-Banner und -Ablauf (Kartenrast/Encounter setzt Zeitdruck des gewählten Gebiets zurück)
-- [ ] **DoD:** mit `FixedClock` 25 Tage vorspulen → Rückkehrer-Quest erscheint
-- [ ] **DoD:** erfolgreiche Kartenrast setzt `last_success_at`, Archivschatten verschwindet
+- [x] Startseite nach `04_ui_und_optik.md` (Begrüßung, aktuelles Ziel, empfohlene Aktion mit Grund, Weltstatus) — als Block oberhalb der bestehenden Weltkarte auf `/` gerendert, bewusst keine eigene Route (siehe lessons.md)
+- [x] `game/recommender.py::find_current_area` (neu): wählt das erste freigeschaltete, noch nicht gesicherte Gebiet als "aktuelles Ziel"
+- [x] `web/start_state.py` (neu): reine Aggregation bereits berechneter Gebiets-Zustände zu aktuellem Ziel, Empfehlung, Weltstatus-Zählung, Rückkehrer-Quest-Gebiet
+- [x] Rückkehrer-Quest-Banner und -Ablauf (Kartenrast/Encounter setzt Zeitdruck des gewählten Gebiets zurück) — der Reset selbst brauchte keinen neuen Code, `last_success_at` wird bei jedem Erfolg ohnehin schon gesetzt (P6), der Verfall wird nie gespeichert, nur live berechnet (P3)
+- [x] **DoD:** mit `FixedClock` 25 Tage vorspulen → Rückkehrer-Quest erscheint (`tests/web/test_views_start.py`)
+- [x] **DoD:** erfolgreiche Kartenrast setzt `last_success_at`, Archivschatten verschwindet (derselbe Test, zweiter Teil)
 
 **→ Ende des MVP nach P8.**
 

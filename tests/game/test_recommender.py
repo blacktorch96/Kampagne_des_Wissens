@@ -1,6 +1,6 @@
 """Tests für game/recommender.py: Entscheidungslogik und Rückkehrer-Quest-Erkennung."""
 
-from wissensmark.game.recommender import find_returning_quest_area, recommend_next_action
+from wissensmark.game.recommender import find_current_area, find_returning_quest_area, recommend_next_action
 
 BASE_STATE = dict(
     active_pressure=0,
@@ -75,3 +75,25 @@ def test_returning_quest_returns_none_when_nothing_decayed():
     """Ohne verfallene Gebiete gibt es keine Rückkehrer-Quest."""
     areas = [{"id": 1, "decay_pressure": 1, "base_stability": 3}]
     assert find_returning_quest_area(areas) is None
+
+
+def test_current_area_is_first_unlocked_and_unsecured():
+    """Aktuelles Ziel ist das erste freigeschaltete, noch nicht gesicherte Gebiet in Reihenfolge."""
+    areas = [
+        {"id": 1, "unlocked": True, "is_secured": True},
+        {"id": 2, "unlocked": True, "is_secured": False},
+        {"id": 3, "unlocked": False, "is_secured": False},
+    ]
+    assert find_current_area(areas)["id"] == 2
+
+
+def test_current_area_skips_locked_areas():
+    """Gesperrte Gebiete kommen nie als aktuelles Ziel infrage, auch wenn sie zuerst in der Liste stehen."""
+    areas = [{"id": 1, "unlocked": False, "is_secured": False}, {"id": 2, "unlocked": True, "is_secured": False}]
+    assert find_current_area(areas)["id"] == 2
+
+
+def test_current_area_returns_none_when_all_secured_or_locked():
+    """Sind alle freigeschalteten Gebiete bereits gesichert, gibt es kein aktuelles Ziel."""
+    areas = [{"id": 1, "unlocked": True, "is_secured": True}, {"id": 2, "unlocked": False, "is_secured": False}]
+    assert find_current_area(areas) is None

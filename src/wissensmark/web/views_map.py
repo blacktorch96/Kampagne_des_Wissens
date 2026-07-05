@@ -12,20 +12,23 @@ from wissensmark.db.repo_questions import count_active_questions_for_area
 from wissensmark.db.repo_rooms import count_completed_rooms_for_area
 from wissensmark.game.unlocking import area_unlocked
 from wissensmark.web.area_state import build_area_state
+from wissensmark.web.start_state import build_start_state
 
 bp = Blueprint("map", __name__)
 
 
 @bp.route("/")
 def world_map():
-    """Zeigt alle Regionen mit ihren Gebieten und dem jeweiligen Freischalt-/Statuswert."""
+    """Zeigt die Startseite (aktuelles Ziel, Empfehlung, Weltstatus) plus die Weltkarte aller Regionen."""
     connection = get_connection(current_app.config["DB_PATH"])
     clock = current_app.config["CLOCK"]
 
     region_views = [_build_region_view(connection, region, clock) for region in _fetch_regions(connection)]
 
     connection.close()
-    return render_template("map.html", regions=region_views)
+    all_areas = [area for region in region_views for area in region["areas"]]
+    start = build_start_state(all_areas)
+    return render_template("map.html", regions=region_views, start=start)
 
 
 def _fetch_regions(connection: sqlite3.Connection) -> list[sqlite3.Row]:

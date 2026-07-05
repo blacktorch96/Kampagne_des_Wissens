@@ -230,3 +230,22 @@ h1, h2, h3 {
   border: 1px solid var(--unstable);
   color: var(--unstable);
 }
+
+.greeting {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.quest-banner,
+.current-goal,
+.world-status {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.quest-banner {
+  border-color: var(--unstable);
+}

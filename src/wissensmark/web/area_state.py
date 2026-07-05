@@ -60,6 +60,7 @@ def build_area_state(area_row: sqlite3.Row, clock: Clock, completed_rooms: int, 
         "is_secured": is_area_secured(area_row["main_status"]),
         "boss_unlocked": boss_unlocked(completed_rooms, eff_stability, area_row["active_pressure"], active_pool),
         "boss_lock_reasons": boss_lock_reasons(completed_rooms, eff_stability, area_row["active_pressure"], active_pool),
+        "completed_rooms": completed_rooms,
     }
 
 

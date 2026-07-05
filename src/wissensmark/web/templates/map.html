@@ -1,6 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Weltkarte – Wissensmark{% endblock %}
+{% block title %}Wissensmark{% endblock %}
 {% block content %}
+<p class="greeting">Willkommen zurück, Wissensinquisitor.</p>
+
+{% if start.returning_quest_area %}
+<div class="quest-banner">
+  <p class="status-label">Rückkehrer-Quest</p>
+  <p>{{ start.returning_quest_area.game_name }} braucht dich zurück - der Archivschatten wächst (Zeitdruck 3/3).</p>
+  <a class="button-link" href="{{ url_for('area.area_detail', area_id=start.returning_quest_area.id) }}">Zum Gebiet</a>
+</div>
+{% endif %}
+
+{% if start.current_area %}
+<div class="current-goal">
+  <p class="status-label">Aktuelles Ziel</p>
+  <p>Sichere {{ start.current_area.game_name }}.</p>
+  {% if start.recommendation %}
+  <p class="status-label">Empfohlene Aktion: {{ start.recommendation.unit_type }}</p>
+  <p>Grund: {{ start.recommendation.reason }}</p>
+  {% if start.recommendation.unit_type == 'bosskampf' %}
+  <a class="button-link" href="{{ url_for('unit.start_boss', area_id=start.current_area.id) }}">Bosskampf beginnen</a>
+  {% elif start.recommendation.unit_type == 'fehlerpfad' %}
+  <a class="button-link" href="{{ url_for('unit.start_fehlerpfad', area_id=start.current_area.id) }}">Fehlerpfad starten</a>
+  {% else %}
+  <a class="button-link" href="{{ url_for('area.area_detail', area_id=start.current_area.id) }}">Zum Gebiet</a>
+  {% endif %}
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="world-status">
+  <p class="status-label">Weltstatus</p>
+  <p>{{ start.world_status.gesichert }} Gebiet(e) gesichert</p>
+  <p>{{ start.world_status.instabil }} Gebiet(e) instabil</p>
+  <p>{{ start.world_status.verschlossen }} Gebiet(e) verschlossen</p>
+</div>
+
 <h1>Weltkarte</h1>
 
 {% for region in regions %}

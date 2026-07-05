@@ -70,7 +70,20 @@ die P6-Fixture zu klein für AREA_BOSS_POOL_MIN=10 war. Zusätzlich mit
 echtem Flask-Dev-Server + curl gegen die Konzept-Beispieldatei verifiziert
 (Boss dort korrekt gesperrt mit allen drei zutreffenden Gründen angezeigt).
 `uv run pytest` läuft grün (190 Tests).
-Nächster Schritt: P8 – Startseite, Empfehlung, Rückkehrer-Quest.
+
+P8 abgeschlossen: Startseite, Empfehlung, Rückkehrer-Quest. **Das MVP ist
+damit vollständig** (Umsetzungsplan Abschnitt 6: "Ende des MVP nach P8").
+Startseite (Begrüßung, aktuelles Ziel, empfohlene Aktion mit Grund,
+Weltstatus, Rückkehrer-Quest-Banner) wird als Block oberhalb der
+bestehenden Weltkarte auf derselben "/"-Route gerendert, keine eigene
+Route (siehe lessons.md). Neu: game/recommender.py::find_current_area
+(Auswahl-Heuristik fürs "aktuelle Ziel"), web/start_state.py (reine
+Aggregation, keine DB-Zugriffe). Der Rückkehrer-Quest-"Ablauf" brauchte
+keinen neuen Engine-Code - last_success_at (P6) und live berechneter
+decay_pressure (P3) lösen den Zeitdruck-Reset bereits automatisch aus,
+P8 musste nur noch die Banner-Anzeige verdrahten. `uv run pytest` läuft
+grün (199 Tests).
+Nächster Schritt (optional, Post-MVP): P9 – Fragengenerierung per Claude.
 
 Zusätzlich (außerhalb der P-Reihenfolge, auf Nutzerwunsch): Root-Entry-Points
 `wissensmark.py` (uv run wissensmark.py [import DATEI.md]) und `wsgi.py`

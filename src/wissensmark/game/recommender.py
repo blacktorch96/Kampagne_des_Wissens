@@ -42,6 +42,18 @@ def recommend_next_action(
     return Recommendation("encounter", "Weiter im aktuellen Gebiet üben.")
 
 
+def find_current_area(areas: list) -> dict | None:
+    """Wählt das 'aktuelle Ziel' der Startseite: das erste freigeschaltete, noch nicht gesicherte Gebiet.
+
+    areas muss bereits in Anzeige-Reihenfolge vorliegen (Region, dann
+    order_index) und je Gebiet 'unlocked'/'is_secured' enthalten.
+    """
+    for area in areas:
+        if area["unlocked"] and not area["is_secured"]:
+            return area
+    return None
+
+
 def find_returning_quest_area(areas: list) -> dict | None:
     """Wählt das Gebiet für die Rückkehrer-Quest: höchste base_stability unter den verfallenen Gebieten.
 
